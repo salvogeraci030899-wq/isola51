@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Isola 51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="1.0.3">
+<meta name="version" content="1.0.4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -733,10 +733,10 @@ function animObjs(dt,t){for(const o of placed){const rig=o.userData.rig,mv=o.use
 /* ---------- loop ---------- */
 let GAP=0;
 function measureGap(){const D=document.documentElement,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,port=innerHeight>=innerWidth;
- const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';D.appendChild(pr);const lv=pr.getBoundingClientRect().height;pr.remove();
- D.classList.toggle('full',app&&port&&lv-innerHeight>20)}
+ // dalla Home, in verticale, sempre a tutta altezza: la misura di iOS all'avvio non è affidabile
+ D.classList.toggle('full',app&&port)}
 function resize(){measureGap();const A=document.getElementById('app'),w=A.clientWidth||innerWidth,h=A.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);addEventListener('orientationchange',()=>{document.documentElement.classList.remove('full');setTimeout(resize,300);setTimeout(resize,900)});addEventListener('pageshow',resize);resize();
+addEventListener('resize',resize);addEventListener('orientationchange',()=>{document.documentElement.classList.remove('full');setTimeout(resize,300);setTimeout(resize,900)});addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,100)});setTimeout(resize,400);setTimeout(resize,1500);resize();
 const clock=new THREE.Clock();let blinkAt=2;
 R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  // Zeta fluttua, respira, sbatte gli occhi e guarda la camera
