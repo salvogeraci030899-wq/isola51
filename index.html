@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Isola 51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.1.0">
+<meta name="version" content="2.1.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -405,7 +405,7 @@ st.opened=st.opened||[];
 const LOOT=['auto','ufo','barca','cristallo','statua','faro','robot','cane','gatto','cervo','mucca','pecora','uccellino','tenda','casa','fungo','cactus','abitante','pozzo','lampione','cassa'];
 function ent(c,id,x,z,rot,opt={}){const d=LIBMAP[id];if(!d)return null;const o=build(d,false,null,true);const y=opt.swim?-.7:surfY(x,z);
  o.position.set(x,y,z);o.rotation.y=rot;if(opt.s)o.scale.setScalar(opt.s);
- Object.assign(o.userData,{wild:true,mv:d.mv,spd:d.spd||1,rec:{k:'c:'+id,p:[x,0,z]},chest:opt.chest||null});scene.add(o);c.ents.push(o);wild.push(o);return o}
+ Object.assign(o.userData,{wild:true,pid:++pidN,mv:d.mv,spd:d.spd||1,rec:{k:'c:'+id,p:[x,0,z]},chest:opt.chest||null});scene.add(o);c.ents.push(o);wild.push(o);return o}
 function populate(c){c.ents=[];const r=n=>hh(c.ci,c.cj,n),x0=c.ci*CH,z0=c.cj*CH;
  // animali selvatici secondo il terreno
  for(let n=0;n<3;n++){if(r(20+n)>.5)continue;const x=x0+Math.floor(r(30+n)*CH)+.5,z=z0+Math.floor(r(40+n)*CH)+.5,k=cellAt(x,z),hv=H[k],t=T[k];
