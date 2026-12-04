@@ -11,7 +11,7 @@ Un mondo infinito a blocchi low poly, pensato per iPhone. Scolpisci il terreno, 
 
 ## Cosa si può fare
 - **Mondo infinito**: terreno generato a pezzi intorno a te, con mari, spiagge, colline, montagne innevate e boschi. Alza, scava, livella e dipingi i blocchi; ogni modifica resta salvata.
-- **Oggetti**: libreria di oltre 30 modelli low poly; ogni oggetto si sposta, ruota, ridimensiona, copia ed elimina, e ogni suo colore ha una barra dedicata.
+- **Oggetti**: libreria di oltre 440 modelli low poly divisi in categorie (animali, persone, natura, edifici, veicoli, arredo, città e parco, cibo e oggetti), con ricerca; ogni oggetto si sposta, ruota, ridimensiona, copia ed elimina, e ogni suo colore ha una barra dedicata.
 - **Animali e personaggi animati**: cane, gatto, coniglio, uccellino, pesce, abitante, robot.
 - **Veicoli guidabili**: automobile, barca, UFO.
 - **Personaggio** stile Roblox: viso, capelli, vestiti e colori modificabili.
