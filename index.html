@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Isola 51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.5.0">
+<meta name="version" content="2.5.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -223,7 +223,7 @@ body.pad .sheet button:focus,body.pad .sheet input:focus{outline:3px solid var(-
 <script>
 // Mostra sullo schermo qualsiasi errore, così si capisce subito cosa non va
 (function(){const show=m=>{const e=document.getElementById('err');e.style.display='block';e.textContent+=(e.textContent?'\n':'')+'Errore: '+m;const t=document.getElementById('loadTxt');if(t)t.textContent='Qualcosa non è partito: leggi il riquadro rosso.'};
-addEventListener('error',e=>show((e.message||'risorsa non caricata')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')),true);
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')return;show((e.message||'risorsa non caricata')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))},true);
 addEventListener('unhandledrejection',e=>show(String(e.reason&&e.reason.message||e.reason)));
 window.__t3=setTimeout(()=>{if(!window.__ok)show('la libreria 3D non si è caricata in 20 secondi. Controlla la connessione e riapri la pagina.')},20000)})();
 </script>
@@ -1224,13 +1224,13 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 let tab='mine';
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderInv()});
 let libCat='Tutti',libQ='';
-const thumbIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target;if(!im.src||im.src.endsWith('#')){im.src=thumb(im.dataset.k)}thumbIO.unobserve(im)}},{root:document.getElementById('grid'),rootMargin:'200px'});
+const thumbIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target;if(!im.getAttribute('src')){im.src=thumb(im.dataset.k)}thumbIO.unobserve(im)}},{root:document.getElementById('grid'),rootMargin:'200px'});
 $('#libCats').innerHTML=['Tutti',...CATS].map(c=>'<button data-c="'+c+'"'+(c==='Tutti'?' class="on"':'')+'>'+c+'</button>').join('');
 $('#libCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;libCat=b.dataset.c;document.querySelectorAll('#libCats button').forEach(x=>x.classList.toggle('on',x===b));renderInv()});
 let libT=0;$('#libQ').addEventListener('input',e=>{clearTimeout(libT);libT=setTimeout(()=>{libQ=e.target.value.trim().toLowerCase();renderInv()},200)});
 function renderInv(){$('#libBar').hidden=tab!=='lib';const q=libQ,keys=tab==='mine'?st.inv.filter(defOf):LIB.filter(x=>(libCat==='Tutti'||x.cat===libCat)&&(!q||x.k.includes(q)||x.name.toLowerCase().includes(q))).map(x=>'c:'+x.id);
  $('#invCount').textContent=tab==='mine'?st.inv.length+' oggetti':keys.length+' modelli';
- $('#grid').innerHTML=keys.length?keys.map(k=>'<button class="card" data-k="'+esc(k)+'"><img alt="" data-k="'+esc(k)+'" src="'+(thumbs[k]||'#')+'">'+esc(defOf(k).name)+(k.startsWith('g:')?'<span class="ai">creato da Zeta</span>':'')+'</button>').join(''):'<p class="empty">'+(tab==='mine'?'Ancora niente qui. Chiedi a Zeta un oggetto oppure prendilo dalla libreria.':'Nessun modello trovato.')+'</p>';
+ $('#grid').innerHTML=keys.length?keys.map(k=>'<button class="card" data-k="'+esc(k)+'"><img alt="" data-k="'+esc(k)+'"'+(thumbs[k]?' src="'+thumbs[k]+'"':'')+'>'+esc(defOf(k).name)+(k.startsWith('g:')?'<span class="ai">creato da Zeta</span>':'')+'</button>').join(''):'<p class="empty">'+(tab==='mine'?'Ancora niente qui. Chiedi a Zeta un oggetto oppure prendilo dalla libreria.':'Nessun modello trovato.')+'</p>';
  document.querySelectorAll('#grid img[data-k]').forEach(im=>{if(!thumbs[im.dataset.k])thumbIO.observe(im)})}
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const k=b.dataset.k;if(!st.inv.includes(k)){st.inv.push(k);save();toast('Aggiunto all\'inventario')}arm(k)});
 
