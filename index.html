@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Isola 51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.5.1">
+<meta name="version" content="2.5.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -127,7 +127,8 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
 #form button{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
 #form button.go{background:var(--acc);color:#16210a}
 #form button.rec{background:#ff6b6b;color:#fff}
-#grid{overflow-y:auto;padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#inv>.sh,#tabs,#libBar{flex:none}
+#grid{overflow-y:auto;padding:0 16px 44px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid transparent;font-size:13px;text-align:center}
 .card:active{border-color:var(--acc)}
 .card img{width:72px;height:72px;object-fit:contain}
@@ -1374,7 +1375,7 @@ function updatePlayer(dt){
 /* ---------- veicoli guidabili ---------- */
 let rideT=0;
 function nearVehicle(){let best=null,bd=2.2;for(const o of placed){if(!o.userData.veh)continue;const d=Math.hypot(o.position.x-pl.x,o.position.z-pl.z)-(o.userData.rad||1)*o.scale.x;if(d<bd){bd=d;best=o}}return best}
-function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14};if(hero)hero.visible=false;document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
+function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14};document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
  $('#ride').hidden=false;$('#ride').textContent='Scendi';hint('<b>'+esc(defOf(o.userData.rec.k).name)+'</b> · joystick su per andare, ai lati per sterzare')}
 function endDrive(){const o=drive.o,rc=o.userData.rec;if(drive.type==='fly'){o.position.y=Math.max(surfY(o.position.x,o.position.z),-.6);o.rotation.x=o.rotation.z=0}drive=null;document.body.classList.remove('driving');
  rc.p=[+o.position.x.toFixed(2),0,+o.position.z.toFixed(2)];rc.r=Math.round(o.rotation.y*180/Math.PI);
@@ -1394,7 +1395,11 @@ function updateDrive(dt,t){const o=drive.o,ty=drive.type;let thr=joy.y,str=joy.x
  if(o.userData.rig)for(const g of o.userData.rig)if(g.a==='wheel')g.n.rotation.x+=drive.v*dt/.32;
  pl.x=o.position.x;pl.z=o.position.z;
  const a=o.rotation.y+drive.cy,dist=4+(o.userData.rad||1)*o.scale.x*2.2,tp=new THREE.Vector3(o.position.x-Math.sin(a)*dist,o.position.y+2+(o.userData.h||1)*o.scale.x,o.position.z-Math.cos(a)*dist);
- cam.position.lerp(tp,Math.min(1,dt*4));cam.lookAt(o.position.x,o.position.y+(o.userData.h||1)*o.scale.x*.6,o.position.z);drive.cy*=Math.pow(.4,dt)}
+ const A=hero.userData.A,seat=Math.max(.35,Math.min(1.1,(o.userData.h||1)*o.scale.x*.3));
+ hero.visible=mode==='terza';hero.position.set(o.position.x,o.position.y+seat-.5,o.position.z);hero.rotation.set(0,o.rotation.y,0);
+ if(A){A.legL.rotation.x=A.legR.rotation.x=-1.45;A.armL.rotation.x=A.armR.rotation.x=-1.1;A.head.rotation.y=0}
+ if(mode==='prima'){const yaw=o.rotation.y+drive.cy,hy=o.position.y+seat+.75;cam.position.set(o.position.x+Math.sin(o.rotation.y)*.1,hy,o.position.z+Math.cos(o.rotation.y)*.1);cam.rotation.set(-.08,yaw+Math.PI,0,'YXZ');drive.cy*=Math.pow(.5,dt)}
+ else{cam.position.lerp(tp,Math.min(1,dt*4));cam.lookAt(o.position.x,o.position.y+(o.userData.h||1)*o.scale.x*.6,o.position.z);drive.cy*=Math.pow(.4,dt)}}
 
 /* ---------- animali: camminano, volano, nuotano ---------- */
 const okCell=(mv,x,z,y)=>{const k=cellAt(x,z);return k>=0&&(mv==='swim'?H[k]===0:H[k]>0&&Math.abs(topY(H[k])-y)<.6)};
