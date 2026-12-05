@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="4.2.0">
+<meta name="version" content="4.2.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1602,7 +1602,7 @@ function setMode(m){if(m==='isola'&&drive)endDrive();if(m!=='isola'&&terMode)set
  else{cam.near=.1;cam.fov=50;placeHero();hero.visible=true;orb.target.set(pl.x,Math.max(.5,feet+.5),pl.z);savePlayer()}
  cam.updateProjectionMatrix()}
 function setFP(on){setMode(on?'terza':'isola')}
-function jump(){if(fp&&onGround&&!drive){vy=6.3;onGround=false}}
+function jump(){if(fp&&onGround&&!drive){vy=6.3;onGround=false;if(LV)beep(392,.09,'triangle')}}
 let lastTap=0;function tapJump(){const n=performance.now();if(n-lastTap<330){jump();lastTap=0}else lastTap=n}
 const joyEl=$('#joy');let jo=null;
 function joyAt(t){let dx=t.clientX-jo.x,dy=t.clientY-jo.y;const m=Math.hypot(dx,dy),R0=55;if(m>12)jo.mv=true;if(m>R0){dx*=R0/m;dy*=R0/m}joy.x=dx/R0;joy.y=-dy/R0}
@@ -1825,12 +1825,12 @@ function renderHome(){$('#hUnl').textContent=UNL.size+'/'+LIB.length+' scoperti'
  const R_=$('#hRaces');R_.innerHTML='';for(const T of TRACKS)tile(R_,T.bg,T.ic,T.n,st.best['r_'+T.id]?'Record '+fmtT(st.best['r_'+T.id]):T.sub,()=>{audioOn();hideHome();enterLevel(()=>raceLevel(T))},null,set=>lvThumb('r'+T.id,()=>raceLevel(T),set));
  for(const it of st.myTracks){const r=fromCode(it.code);if(!r)continue;const T=trackDef(it.name,r.d);tile(R_,T.bg,T.ic,T.n,st.best['r_'+T.id]?'Record '+fmtT(st.best['r_'+T.id]):T.sub,()=>{audioOn();hideHome();enterLevel(()=>raceLevel(T))},()=>shareMenu(it,st.myTracks),set=>lvThumb('r'+T.id,()=>raceLevel(T),set))}
  tile(R_,'linear-gradient(135deg,#3b4060,#252840)','✏️','Crea circuito','Disegna la tua pista',()=>openTrackEditor());
- const O=$('#hObby');O.innerHTML='';for(const C of OBBIES)tile(O,C.bg,C.ic,C.n,st.best['o_'+C.id]?'Record '+fmtT(st.best['o_'+C.id]):C.sub,()=>{hideHome();enterLevel(()=>obbyLevel(C))},null,set=>lvThumb('o'+C.id,()=>obbyLevel(C),set));
+ const O=$('#hObby');O.innerHTML='';for(const C of OBBIES)tile(O,C.bg,C.ic,C.n,st.best['o_'+C.id]?'Record '+fmtT(st.best['o_'+C.id]):C.sub,()=>{audioOn();hideHome();enterLevel(()=>obbyLevel(C))},null,set=>lvThumb('o'+C.id,()=>obbyLevel(C),set));
  for(const it of st.myObbies){const r=fromCode(it.code);if(!r)continue;const C=obbyDef(it.name,r.d);tile(O,C.bg,C.ic,C.n,st.best['o_'+C.id]?'Record '+fmtT(st.best['o_'+C.id]):C.sub,()=>{hideHome();enterLevel(()=>obbyLevel(C))},()=>shareMenu(it,st.myObbies),set=>lvThumb('o'+C.id,()=>obbyLevel(C),set))}
  tile(O,'linear-gradient(135deg,#3b4060,#252840)','✏️','Crea percorso','Il tuo obby',()=>openObbyEditor());
  const M=$('#hMini');M.innerHTML='';for(const g of GAMES)tile(M,'linear-gradient(135deg,'+g.c+',#1c2036)',g.ic,g.n,st.best[g.id]?'Record '+fmtT(st.best[g.id]):'Nel tuo mondo',()=>{hideHome();setTimeout(()=>startGame(g),50)})}
 /* miniature: foto vere dei mondi e dei livelli, salvate per non rifarle */
-const THV='t3',thumbQ=[];let thumbBusy=false;
+const THV='t4',thumbQ=[];let thumbBusy=false;
 function snapWorld(){if(LV)return;try{R.render(scene,cam);const c=document.createElement('canvas');c.width=c.height=260;const src=R.domElement,w=src.width,h=src.height,m=Math.min(w,h);
  c.getContext('2d').drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,260,260);localStorage.setItem('sayland-wth-'+curW,c.toDataURL('image/jpeg',.78))}catch(e){}}
 function lvThumb(key,mk,img){const k='sayland-th-'+THV+'-'+key;let u=null;try{u=localStorage.getItem(k)}catch(e){}if(u){img(u);return}thumbQ.push([k,mk,img]);if(!thumbBusy)setTimeout(runThumbQ,120)}
@@ -1921,7 +1921,8 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
  // piastre turbo sui tratti dritti
  const pads=[];{const cv=document.createElement('canvas');cv.width=64;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#f2c230';x.fillRect(0,0,64,128);x.fillStyle='#e0762c';for(let k=0;k<3;k++){x.beginPath();x.moveTo(8,40+k*36);x.lineTo(32,14+k*36);x.lineTo(56,40+k*36);x.lineTo(56,52+k*36);x.lineTo(32,26+k*36);x.lineTo(8,52+k*36);x.fill()}
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const mat=new THREE.MeshStandardMaterial({map:tex,emissive:'#f2a030',emissiveIntensity:.35});
-  for(let i=120;i<N-60&&pads.length<3;i+=7){let ok=true;for(let k=-25;k<=25;k++)if(curv[(i+k)%N]>.12){ok=false;break}if(!ok||pads.some(p=>Math.abs(p.i-i)<160))continue;
+  const cand=[];for(let i=90;i<N-50;i+=5){let mxc=0;for(let k=-20;k<=20;k+=2)mxc=Math.max(mxc,curv[(i+k)%N]);cand.push([mxc,i])}cand.sort((a,b)=>a[0]-b[0]);
+  for(const[,i]of cand){if(pads.length>=3)break;if(pads.some(p=>Math.abs(p.i-i)<150))continue;
    const lane=(pads.length%2?1:-1)*2.6,m=new THREE.Mesh(new THREE.PlaneGeometry(3,5.5),mat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,Math.atan2(tx[i],tz[i]),0);m.rotation.y=Math.atan2(tx[i],tz[i]);m.rotation.x=-Math.PI/2;
    const px=P[i].x+nx_[i]*lane,pz=P[i].z+nz_[i]*lane;m.position.set(px,Y[i]+.1,pz);root.add(m);pads.push({i,x:px,z:pz})}}
  // partenza: portale a scacchi e griglia
@@ -2005,7 +2006,7 @@ const OBBIES=[{id:'mare',n:'Obby del Mare',sub:'Facile · 30 salti',ic:'🌊',bg
  {id:'nuvole',n:'Torre delle Nuvole',sub:'Difficile · 45 salti',ic:'☁️',bg:'linear-gradient(135deg,#c9b8f0,#5a6fd0)',n_:45,gap:[1.6,3.1],rise:.85,mv:.3,seed:29,col:['#f4f1ea','#c9b8f0','#a9dcea','#ffd04d']},
  {id:'lava',n:'Isola di Lava',sub:'Medio · 36 salti',ic:'🌋',bg:'linear-gradient(135deg,#ff6a2a,#3a3346)',n_:36,gap:[1.4,2.7],rise:.7,mv:.22,seed:47,col:['#3a3346','#8a8f96','#ff8a3d','#5a5f70']}];
 function obbyLevel(C){const root=new THREE.Group(),rr=seeded(C.seed,C.seed*3),plats=[],cps=[];
- const add=(x,z,w,d_,top,col,mv)=>{const h=Math.max(.6,top+1.2),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d_),new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.7}));m.position.set(x,top-h/2,z);m.castShadow=true;m.receiveShadow=true;root.add(m);
+ const add=(x,z,w,d_,top,col,mv)=>{const h=w*d_>30?1.4:.75,m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d_),new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.6,emissive:col,emissiveIntensity:.08}));m.position.set(x,top-h/2,z);m.castShadow=true;m.receiveShadow=true;root.add(m);
   const p={x,z,w,d:d_,top,h,m,mv,bx:x,bz:z,dx:0,dz:0};plats.push(p);return p};
  let x=0,z=0,top=3,dir=0;add(0,0,10,10,top,'#8a8f96');cps.push({x:0,z:0,top});
  for(let i=0;i<C.n_;i++){if(i&&i%7===0)dir+=(rr()<.5?1:-1)*Math.PI/2;
@@ -2022,12 +2023,12 @@ function obbyLevel(C){const root=new THREE.Group(),rr=seeded(C.seed,C.seed*3),pl
   walk:(x,z)=>{for(const p of plats)if(Math.abs(x-p.x)<=p.w/2+.25&&Math.abs(z-p.z)<=p.d/2+.25&&p.top>feet+.6&&p.top-p.h<feet+1.7)return false;return true},drive:()=>false,
   start(){S.t=0;S.cd=3;S.last=-1;S.cp=0;S.falls=0;S.done=false;pl.x=0;pl.z=0;pl.yaw=Math.PI;feet=3;vy=0;$('#ghud').hidden=false;$('#gcd').hidden=false;$('#res').hidden=true},
   update(dt,t){for(const p of plats){if(!p.mv)continue;const ox=p.m.position.x,oz=p.m.position.z,o=Math.sin(t*p.mv.spd+p.mv.ph)*p.mv.amp;if(p.mv.ax==='x')p.x=p.bx+o;else p.z=p.bz+o;p.m.position.x=p.x;p.m.position.z=p.z;p.dx=p.x-ox;p.dz=p.z-oz}
-   if(S.done)return;if(S.cd>0){S.cd-=dt;const n=Math.ceil(S.cd);if(n!==S.last){S.last=n;$('#gcd').textContent=n>0?n:'Via!';if(n<=0)setTimeout(()=>{if(LV===L_)$('#gcd').hidden=true},700)}joy.x=joy.y=0}else S.t+=dt;
+   if(S.done)return;if(S.cd>0){S.cd-=dt;const n=Math.ceil(S.cd);if(n!==S.last){S.last=n;$('#gcd').textContent=n>0?n:'Via!';beep(n>0?520:880,n>0?.18:.5,'square');if(n<=0)setTimeout(()=>{if(LV===L_)$('#gcd').hidden=true},700)}joy.x=joy.y=0}else S.t+=dt;
    const[g,bp]=groundAt(pl.x,pl.z);if(bp&&onGround&&Math.abs(feet-g)<.05&&bp.mv){pl.x+=bp.dx;pl.z+=bp.dz}
-   if(bp&&onGround){for(let k=S.cp+1;k<cps.length;k++)if(Math.abs(cps[k].x-bp.x)<.01&&Math.abs(cps[k].z-bp.bz)<.01){S.cp=k;toast('Checkpoint '+k)}
-    if(bp.fin&&!S.done){S.done=true;$('#ghud').hidden=true;const key='o_'+C.id,old=st.best[key],rec=!old||S.t<old;if(rec)st.best[key]=+S.t.toFixed(2);const prize=rec?gameReward():null;save();
+   if(bp&&onGround){for(let k=S.cp+1;k<cps.length;k++)if(Math.abs(cps[k].x-bp.x)<.01&&Math.abs(cps[k].z-bp.bz)<.01){S.cp=k;toast('Checkpoint '+k);beep(784,.18,'triangle');setTimeout(()=>beep(1046,.22,'triangle'),120)}
+    if(bp.fin&&!S.done){S.done=true;$('#ghud').hidden=true;const key='o_'+C.id,old=st.best[key],rec=!old||S.t<old;if(rec)st.best[key]=+S.t.toFixed(2);const prize=rec?gameReward():null;save();chime();
      showRes('Traguardo!',fmtT(S.t)+' · cadute '+S.falls+(rec?' · nuovo record':'')+(prize?' · premio: '+prize.name:''),()=>L_.start());return}}
-   if(feet<-1.5){S.falls++;const c=cps[S.cp];pl.x=c.x;pl.z=c.z;feet=c.top;eyeF=feet;vy=0}
+   if(feet<-1.5){S.falls++;beep(180,.25,'sawtooth');const c=cps[S.cp];pl.x=c.x;pl.z=c.z;feet=c.top;eyeF=feet;vy=0}
    S.hud-=dt;if(S.hud<=0){S.hud=.1;$('#ghTxt').textContent='🚩 '+S.cp+'/'+(cps.length-1)+'  ·  '+fmtT(S.t)+'  ·  cadute '+S.falls}}};
  return L_}
 
