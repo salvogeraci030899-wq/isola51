@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.4.1">
+<meta name="version" content="3.4.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1606,7 +1606,7 @@ function endDrive(){const o=drive.o,rc=o.userData.rec;o.visible=true;if(drive.ty
  const R0=(o.userData.rad||1)*o.scale.x+.8;let ok=false;for(let i=0;i<12&&!ok;i++){const a=o.rotation.y+Math.PI/2+i*.52,x=o.position.x+Math.sin(a)*R0,z=o.position.z+Math.cos(a)*R0,k=cellAt(x,z);if(k>=0&&H[k]>0){pl.x=x;pl.z=z;ok=true}}
  if(!ok)landSpot();feet=surfY(pl.x,pl.z);vy=0;pl.yaw=o.rotation.y+Math.PI;heroRot=pl.yaw+Math.PI;arms.visible=mode==='prima';cam.fov=mode==='prima'?70:60;cam.updateProjectionMatrix();save();savePlayer();if(fp)hint('<b>Esplora</b> · joystick per camminare, trascina per guardarti intorno')}
 $('#ride').addEventListener('click',()=>{if(drive){endDrive();$('#ride').textContent='Sali'}else{const o=nearVehicle();if(o)startDrive(o)}});
-function updateDrive(dt,t){const o=drive.o,ty=drive.type;let thr=joy.y,str=joy.x;
+function updateDrive(dt,t){const o=drive.o,ty=drive.type;{const still=Math.abs(drive.v)<.35,rb=$('#ride');if(rb.hidden===still)rb.hidden=!still}let thr=joy.y,str=joy.x;
  if(keys.KeyW||keys.ArrowUp)thr+=1;if(keys.KeyS||keys.ArrowDown)thr-=1;if(keys.KeyA||keys.ArrowLeft)str-=1;if(keys.KeyD||keys.ArrowRight)str+=1;thr=Math.max(-1,Math.min(1,thr));str=Math.max(-1,Math.min(1,str));
  const boost=(sprint||padSprint||keys.ShiftLeft||keys.ShiftRight)&&thr>0?1.9:1,max=(ty==='car'?10:ty==='boat'?6:11)*boost;drive.v+=thr*(ty==='car'?8:5)*boost*dt;{const tf=boost>1&&drive.v>max*.55?72:60;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}}drive.v*=Math.pow(thr?.75:.35,dt);drive.v=Math.max(-max*.4,Math.min(max,drive.v));
  const turn=ty==='fly'?1.6:1.9*Math.min(1,Math.abs(drive.v)/3);o.rotation.y-=str*turn*dt*(drive.v<0?-1:1);
