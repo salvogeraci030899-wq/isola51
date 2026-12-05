@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.4.3">
+<meta name="version" content="3.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -164,6 +164,7 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
 <section class="sheet glass" id="world" aria-label="Mondo">
  <div class="sh"><h2 class="h">Mondo</h2><span class="tag" id="objCount"></span><button class="x" data-close aria-label="Chiudi">×</button></div>
  <div class="body">
+  <button class="row" id="wGames"><span>Giochi e corse</span></button>
   <h3>Ora del giorno</h3><div class="chips" id="tod"></div>
   <button class="row" id="wCycle"><span>Il tempo scorre</span><i class="tg" id="cycleTg"></i></button>
   <h3>Meteo</h3><div class="chips" id="wx"></div>
@@ -226,6 +227,7 @@ body.fp #nav button:not(.mid){opacity:.3;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:3;display:none;pointer-events:none}
 #ride{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(var(--navb) + 226px);z-index:5;min-width:66px;height:48px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;background:var(--acc);color:#16210a;border-color:var(--acc)}
 #ride[hidden]{display:none}
+#ghud{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 10px);z-index:6;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#ghud[hidden],#gcd[hidden]{display:none}#ghX{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12)}#gcd{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;font:800 96px 'Chakra Petch',system-ui,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45)}.gcard{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);text-align:left;width:100%}.gcard .gi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none}.gcard b{display:block;font-size:16px}.gcard small{color:var(--dim);font-size:13px}
 body.driving #jump,body.driving #cross{display:none!important}
 body.fp #joy{display:block}#jump,#joyBase{display:none!important}body.prima #cross,body.pad:not(.fp) #cross{display:block}
 body.pad .sheet button:focus,body.pad .sheet input:focus{outline:3px solid var(--acc);outline-offset:2px}
@@ -233,6 +235,8 @@ body.pad .sheet button:focus,body.pad .sheet input:focus{outline:3px solid var(-
 <div id="joy" aria-label="Muoviti"></div>
 <button id="jump" class="glass" aria-label="Salta">Salta</button>
 <button id="ride" class="glass" hidden>Sali</button>
+<div id="ghud" class="glass" hidden><span id="ghTxt"></span><button id="ghX" aria-label="Esci dal gioco">✕</button></div><div id="gcd" hidden></div>
+<section class="sheet glass" id="games" aria-label="Giochi e corse"><div class="sh"><h2 class="h">Giochi e corse</h2><button class="x" data-close aria-label="Chiudi">×</button></div><div class="body" id="gBody"></div></section>
 <div id="cross"></div>
 <style>#err{position:absolute;left:10px;right:10px;top:calc(var(--st) + 60px);z-index:60;background:#3a0f16;border:1px solid #ff6b6b;color:#ffd6d6;border-radius:14px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;display:none;-webkit-user-select:text;user-select:text}</style>
 <div id="err"></div>
@@ -1345,7 +1349,7 @@ function arm(k){armed=null;if(terMode)setTerMode(false);closeSheets();
  const rec={k,p:[+x.toFixed(2),0,+z.toFixed(2)],r:0,s:1};st.placed.push(rec);save();const o=spawn(rec);syncCount();select({kind:'obj',o});toast(defOf(k).name+' sull\'isola')}
 function disarm(){armed=null;hintDefault()}$('#hintX').onclick=disarm;
 function openSheet(id){if(id==='fp'){setMode(mode==='isola'?'terza':mode==='terza'?'prima':'isola');return}if(fp)return;if(id==='ter'){setTerMode(!terMode);return}const el=$('#'+id),was=el.classList.contains('open');closeSheets();if(was)return;if(terMode)setTerMode(false);select(null);
- el.classList.add('open');document.body.classList.remove('navDown');const nb=$('#nav [data-s="'+id+'"]');if(nb)nb.classList.add('on');if(id==='inv')renderInv();if(id==='avatar')renderAvatar();if(id==='chat'){renderLog();locWarm();setTimeout(()=>$('#log').scrollTop=1e6,50)}}
+ el.classList.add('open');document.body.classList.remove('navDown');const nb=$('#nav [data-s="'+id+'"]');if(nb)nb.classList.add('on');if(id==='inv')renderInv();if(id==='avatar')renderAvatar();if(id==='games')renderGames();if(id==='chat'){renderLog();locWarm();setTimeout(()=>$('#log').scrollTop=1e6,50)}}
 function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));document.querySelectorAll('#nav button').forEach(b=>{if(!(b.dataset.s==='ter'&&terMode)&&!(b.dataset.s==='fp'&&fp))b.classList.remove('on')})}
 /* dock: si abbassa da sola lasciando metà del tasto con l'occhio; toccandolo si rialza */
 let navT=0;const navBusy=()=>!!document.querySelector('.sheet.open')||terMode;
@@ -1696,7 +1700,63 @@ function measureGap(){const D=document.documentElement,app=navigator.standalone=
 function resize(){measureGap();const A=document.getElementById('app'),w=A.clientWidth||innerWidth,h=A.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{document.documentElement.classList.remove('full');setTimeout(resize,300);setTimeout(resize,900)});addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,100)});setTimeout(resize,400);setTimeout(resize,1500);resize();
 const clock=new THREE.Clock();let blinkAt=2;
-R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;try{pollPad(dt)}catch(e){console.error(e)}try{discover(dt)}catch(e){console.error(e)}
+/* ---------- giochi e corse ---------- */
+const GAMES=[{id:'auto',n:'Corsa in auto',ic:'🏁',c:'#e2584a',veh:'auto_da_corsa_rossa',kind:'land',r:6},{id:'moto',n:'Corsa in moto',ic:'🏍️',c:'#f08a24',veh:'moto_rossa',kind:'land',r:5.5},
+ {id:'barca',n:'Gara in barca',ic:'🚤',c:'#3a8fd8',veh:'motoscafo',kind:'water',r:7},{id:'volo',n:'Anelli in volo',ic:'✈️',c:'#8e5bd6',veh:'jet',kind:'air',r:9},
+ {id:'piedi',n:'Corsa a piedi',ic:'🏃',c:'#4caf50',veh:null,kind:'foot',r:3.2},{id:'monete',n:'Caccia alle monete',ic:'🪙',c:'#f2c230',veh:null,kind:'coins',r:1.9}];
+st.best=st.best||{};let game=null;
+const fmtT=t=>{const m=Math.floor(t/60),s_=t-m*60;return m+':'+(s_<10?'0':'')+s_.toFixed(1)};
+function renderGames(){const b=$('#gBody');b.innerHTML='';for(const g of GAMES){const el=document.createElement('button');el.className='gcard';el.type='button';
+ const ic=document.createElement('span');ic.className='gi';ic.style.background=g.c;ic.textContent=g.ic;const tx=document.createElement('span');const n=document.createElement('b');n.textContent=g.n;const sm=document.createElement('small');sm.textContent=st.best[g.id]?'Record '+fmtT(st.best[g.id]):'Mai giocato';tx.append(n,sm);el.append(ic,tx);el.onclick=()=>startGame(g);b.append(el)}}
+$('#wGames').onclick=()=>openSheet('games');
+const okLand=(x,z)=>{const k=cellAt(x,z);return k>=0&&H[k]>0&&!treeCells.has(k)};
+function pathOk(kind,x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d);let prev=null;
+ for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n,k=cellAt(x,z);if(k<0)return false;
+  if(kind==='water'){for(const[a,b]of[[0,0],[2,0],[-2,0],[0,2],[0,-2]])if(H[cellAt(x+a,z+b)])return false;continue}
+  if(!okLand(x,z)||!okLand(x+1.2,z)||!okLand(x-1.2,z)||!okLand(x,z+1.2)||!okLand(x,z-1.2))return false;const h=H[k];if(prev!=null&&Math.abs(h-prev)>1)return false;if(h>14)return false;prev=h}return true}
+function makeRoute(kind,x0,z0,yaw,N){const pts=[];let x=x0,z=z0,dir=yaw;
+ for(let i=0;i<N;i++){let got=null;for(let tr=0;tr<40&&!got;tr++){const a=dir+(Math.random()-.5)*(tr<20?1.1:2.6),d=kind==='foot'?18+Math.random()*10:kind==='air'?45+Math.random()*20:30+Math.random()*16,nx=x+Math.sin(a)*d,nz=z+Math.cos(a)*d;
+   if(kind==='air'||pathOk(kind,x,z,nx,nz))got=[nx,nz,a]}
+  if(!got)break;x=got[0];z=got[1];dir=got[2];pts.push([x,z,dir])}return pts}
+const gMat=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.9,transparent:true,opacity:.85,roughness:.5});
+function gateMesh(r){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(r,.32,8,28),gMat('#ffffff'));g.add(ring);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,60,8,1,true),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.18,depthWrite:false}));beam.position.y=30+r;g.add(beam);g.userData={ring,beam};return g}
+function waterNear(x,z){for(let r=0;r<120;r+=2)for(let a=0;a<24;a++){const xx=x+Math.cos(a/24*6.283)*r,zz=z+Math.sin(a/24*6.283)*r;let ok=true;for(let d=-4;d<=4&&ok;d+=2)for(let e=-4;e<=4&&ok;e+=2)if(H[cellAt(xx+d,zz+e)])ok=false;if(ok)return[xx,zz]}return null}
+function startGame(g){if(game)endGame(false);closeSheets();if(drive)endDrive();if(mode==='isola')setMode('terza');
+ let x=pl.x,z=pl.z;if(g.kind==='water'){const w=waterNear(x,z);if(!w){toast('Serve il mare vicino per questa gara');return}x=w[0];z=w[1]}
+ else if(g.kind!=='air'&&!H[cellAt(x,z)]){landSpot();x=pl.x;z=pl.z}
+ let yaw=pl.yaw+Math.PI;const G={g,t:0,cd:3.2,idx:0,meshes:[],cps:[],veh:null,last:-1,now:performance.now()};
+ if(g.kind==='coins'){for(let i=0;i<10;i++){let p=null;for(let tr=0;tr<60&&!p;tr++){const a=Math.random()*6.283,d=15+Math.random()*70,xx=x+Math.cos(a)*d,zz=z+Math.sin(a)*d;if(okLand(xx,zz)&&H[cellAt(xx,zz)]<=12)p=[xx,zz]}if(!p)continue;
+   const m=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.14,16),new THREE.MeshStandardMaterial({color:'#ffd04d',emissive:'#b8860b',emissiveIntensity:.6,metalness:.6,roughness:.3}));m.rotation.x=Math.PI/2;const y=surfY(p[0],p[1])+1.1;m.position.set(p[0],y,p[1]);m.userData.y=y;scene.add(m);G.meshes.push(m);G.cps.push({x:p[0],z:p[1],y,m})}
+  if(G.cps.length<5){G.meshes.forEach(m=>scene.remove(m));toast('Qui non c\'è spazio per le monete: spostati sulla terraferma');return}}
+ else{let pts=[],ry=yaw;for(let k=0;k<8&&pts.length<5;k++){ry=yaw+k*.785;pts=makeRoute(g.kind,x,z,ry,g.kind==='foot'?8:10)}if(pts.length<5){toast('Qui non c\'è spazio per questa corsa: prova da un\'altra parte');return}
+  yaw=ry;pts.forEach(([px,pz,a],i)=>{const gm=gateMesh(g.r),y=g.kind==='air'?Math.max(surfY(px,pz),-.6)+14+Math.sin(i*1.7)*6+i*.8:g.kind==='water'?-.6+g.r*.8:surfY(px,pz)+g.r*.85;
+   gm.position.set(px,y,pz);gm.rotation.y=a;if(g.kind==='air')gm.userData.beam.visible=false;scene.add(gm);G.meshes.push(gm);G.cps.push({x:px,z:pz,y,m:gm})})}
+ if(g.veh&&LIBMAP[g.veh]){if(g.kind!=='water'&&!okLand(x,z)){landSpot();x=pl.x;z=pl.z}pl.x=x;pl.z=z;const rec={k:'c:'+g.veh,p:[x,0,z],r:Math.round(yaw*180/Math.PI),s:1},o=spawn(rec);o.userData.gameVeh=true;G.veh=o;if(g.kind==='air'){o.position.y=surfY(x,z)+14}startDrive(o);if(g.kind==='air')drive.alt=14}
+ else{pl.x=x;pl.z=z;pl.yaw=yaw+Math.PI;feet=surfY(x,z)}
+ game=G;hiliteGates();$('#ghud').hidden=false;$('#gcd').hidden=false;updHud()}
+function hiliteGates(){if(!game||game.g.kind==='coins')return;game.cps.forEach((c,i)=>{const r=c.m.userData.ring,last=i===game.cps.length-1;c.m.visible=i>=game.idx&&i<game.idx+4;
+ r.material.color.set(i===game.idx?(last?'#ffd04d':'#b8f35a'):'#ffffff');r.material.emissive.set(i===game.idx?(last?'#ffb020':'#8ad62a'):'#9aa0aa');r.material.opacity=i===game.idx?.95:.35;c.m.userData.beam.material.opacity=i===game.idx?.32:.08})}
+function updHud(){if(!game)return;const g=game.g,tot=game.cps.length,best=st.best[g.id];
+ $('#ghTxt').textContent=(g.kind==='coins'?'🪙 '+game.idx+'/'+tot:'🏁 '+game.idx+'/'+tot)+'  ·  '+fmtT(game.t)+(best?'  ·  ★ '+fmtT(best):'')}
+function gameReward(){const loc_=LIB.filter(x=>!UNL.has(x.id)&&habOf(x.id)==='Forzieri');if(!loc_.length)return null;const x=loc_[Math.floor(Math.random()*loc_.length)];unlock(x.id,true);if(!st.inv.includes('c:'+x.id))st.inv.push('c:'+x.id);return x}
+function endGame(won){const G=game;if(!G)return;game=null;G.meshes.forEach(m=>{scene.remove(m);m.traverse(q=>{if(q.geometry)q.geometry.dispose()})});
+ if(G.veh){if(drive&&drive.o===G.veh)endDrive();unspawn(G.veh)}$('#ghud').hidden=true;$('#gcd').hidden=true;
+ if(won){const id=G.g.id,old=st.best[id],rec=!old||G.t<old;if(rec)st.best[id]=+G.t.toFixed(2);const prize=rec?gameReward():null;save();
+  $('#gcd').hidden=false;$('#gcd').style.fontSize='64px';$('#gcd').textContent=fmtT(G.t);setTimeout(()=>{$('#gcd').hidden=true;$('#gcd').style.fontSize=''},2200);
+  toastQueue((rec?(old?'Nuovo record! ':'Completato! '):'Traguardo! ')+fmtT(G.t));if(prize)toastQueue('Premio: '+prize.name)}}
+$('#ghX').onclick=()=>{endGame(false);toast('Gioco interrotto')};
+function gameTick(dt0,t){if(!game)return;const G=game,g=G.g,nw=performance.now(),dt=Math.min(.5,(nw-G.now)/1000);G.now=nw;
+ if(G.cd>0){G.cd-=dt;const n=Math.ceil(G.cd);if(n!==G.last){G.last=n;$('#gcd').textContent=n>0?n:'Via!';if(n<=0)setTimeout(()=>{if(game===G)$('#gcd').hidden=true},700)}
+  if(drive)drive.v=0;joy.x=joy.y=0;if(!drive&&g.kind!=='coins'&&g.kind!=='foot'){}}
+ else{G.t+=dt;if(g.veh&&!drive){endGame(false);toast('Gara annullata: sei sceso dal veicolo');return}}
+ if(g.kind==='coins'){for(const c of G.cps){if(!c.m.parent)continue;c.m.rotation.z+=dt*3;c.m.position.y=c.y+Math.sin(t*3+c.x)*.15;if(G.cd<=0&&Math.hypot(c.x-pl.x,c.z-pl.z)<g.r+.4&&Math.abs(c.y-1.1-feet)<2.5){scene.remove(c.m);G.idx++}}
+  if(G.idx>=G.cps.length){endGame(true);return}}
+ else{const c=G.cps[G.idx],o=G.veh||null,px=o?o.position.x:pl.x,pz=o?o.position.z:pl.z,py=o?o.position.y:feet+1;c.m.userData.ring.rotation.z+=dt*.8;
+  const hit=g.kind==='air'?Math.hypot(c.x-px,c.z-pz,c.y-py)<g.r:Math.hypot(c.x-px,c.z-pz)<g.r;
+  if(G.cd<=0&&hit){G.idx++;if(G.idx>=G.cps.length){endGame(true);return}hiliteGates()}}
+ G.hudT=(G.hudT||0)-dt;if(G.hudT<=0){G.hudT=.1;updHud()}}
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;try{pollPad(dt)}catch(e){console.error(e)}try{discover(dt)}catch(e){console.error(e)}try{gameTick(dt,t)}catch(e){console.error(e)}
  water.position.y=-.6+Math.sin(t*.8)*.04;
  animObjs(dt,t);updateSky(dt,t);
  focusX=fp?pl.x:orb.target.x;focusZ=fp?pl.z:orb.target.z;updateChunks(3);water.position.x=cam.position.x;water.position.z=cam.position.z;seabed.position.x=cam.position.x;seabed.position.z=cam.position.z;
