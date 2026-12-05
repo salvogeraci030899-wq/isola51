@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="4.3.0">
+<meta name="version" content="4.3.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1659,7 +1659,7 @@ function endDrive(){const o=drive.o,rc=o.userData.rec;o.visible=true;if(drive.ty
 $('#ride').addEventListener('click',()=>{if(drive){endDrive();$('#ride').textContent='Sali'}else{const o=nearVehicle();if(o)startDrive(o)}});
 function updateDrive(dt,t){const o=drive.o,ty=drive.type;{const still=Math.abs(drive.v)<.35,rb=$('#ride');if(rb.hidden===still)rb.hidden=!still}let thr=joy.y,str=joy.x;
  if(keys.KeyW||keys.ArrowUp)thr+=1;if(keys.KeyS||keys.ArrowDown)thr-=1;if(keys.KeyA||keys.ArrowLeft)str-=1;if(keys.KeyD||keys.ArrowRight)str+=1;thr=Math.max(-1,Math.min(1,thr));str=Math.max(-1,Math.min(1,str));
- const lm=LV&&LV.spdMul||1,boost=((sprint||padSprint||keys.ShiftLeft||keys.ShiftRight)&&thr>0)||(LV&&LV.boostT>0)?1.9:1,max=(ty==='car'?10:ty==='boat'?6:11)*boost*lm;drive.v+=thr*(ty==='car'?8:5)*boost*lm*dt;{const tf=boost>1&&drive.v>max*.55?72:60;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}}drive.v*=Math.pow(thr?.75:.35,dt);drive.v=Math.max(-max*.4,Math.min(max,drive.v));
+ const lm=LV&&LV.spdMul||1,boost=Math.max(((sprint||padSprint||keys.ShiftLeft||keys.ShiftRight)&&thr>0)?1.9:1,LV&&LV.boostT>0?2.65:1),max=(ty==='car'?10:ty==='boat'?6:11)*boost*lm;drive.v+=thr*(ty==='car'?8:5)*boost*lm*dt;{const tf=boost>1&&drive.v>max*.55?72:60;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}}drive.v*=Math.pow(thr?.75:.35,dt);drive.v=Math.max(-max*.4,Math.min(max,drive.v));
  const turn=ty==='fly'?1.6:1.9*Math.min(1,Math.abs(drive.v)/3);o.rotation.y-=str*turn*dt*(drive.v<0?-1:1);
  const fx=Math.sin(o.rotation.y),fz=Math.cos(o.rotation.y),nx=o.position.x+fx*drive.v*dt,nz=o.position.z+fz*drive.v*dt,k=cellAt(nx,nz);
  let ok=k>=0;if(ty==='car')ok=ok&&H[k]>0&&topY(H[k])<=o.position.y+.55;if(ty==='boat')ok=ok&&H[k]===0;if(LV)ok=LV.drive(nx,nz);
@@ -1961,7 +1961,7 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
  const sp0=(k)=>-(k+1)*7-((k%2)?3.5:0);
  const bots=T.spd.map((v,k)=>{const id=T.bots[k%T.bots.length],cm={[mainColV(LIBMAP[id])]:BOTC[k%BOTC.length]},o=libObj(id,cm);o.rotation.order='YXZ';root.add(o);
   if(OPENV.test(id)){const A=buildAvatar(randAv(seeded(k*13.7,T.id.length))),sc=o.scale.x;A.g.scale.setScalar(1/sc);A.g.position.y=(.35*sc-.68)/sc;A.legL.rotation.x=A.legR.rotation.x=-1.45;A.armL.rotation.x=A.armR.rotation.x=-1.1;o.add(A.g)}
-  return{o,vmax:v*SM*1.6,hit:0,v:0,s:sp0(k),lane:(k%2?3.4:-3.4),lt:(k%2?3.4:-3.4),fin:null,err:0}});
+  return{o,vmax:v*SM*2.1,hit:0,v:0,s:sp0(k),lane:(k%2?3.4:-3.4),lt:(k%2?3.4:-3.4),fin:null,err:0}});
  const at=(sv,lane)=>{const u=((sv%L)+L)%L/d,i=Math.floor(u)%N,f=u-Math.floor(u),j=(i+1)%N;return[P[i].x+(P[j].x-P[i].x)*f+nx_[i]*lane,P[i].z+(P[j].z-P[i].z)*f+nz_[i]*lane,Math.atan2(tx[i],tz[i]),i,Y[i]+(Y[j]-Y[i])*f]};
  const pitchAt=(x,z,yaw,hint)=>{const a=roadY(x+Math.sin(yaw)*1.6,z+Math.cos(yaw)*1.6,hint),b=roadY(x-Math.sin(yaw)*1.6,z-Math.cos(yaw)*1.6,hint);return-Math.atan2(a-b,3.2)};
  bots.forEach(b=>{const q=at(b.s,b.lane);b.o.position.set(q[0],q[4]+.06,q[1]);b.o.rotation.y=q[2]});
@@ -1983,9 +1983,9 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
    if(S.boostT>0){S.boostT-=dt;L_.boostT=S.boostT}
    for(const b of bots){if(b.fin==null&&S.cd<=0){for(const c of bots){if(c===b)continue;const ds=c.s-b.s;if(ds>0&&ds<10&&Math.abs(c.lane-b.lane)<2.3&&c.v<=b.v+.4)b.lt=c.lane>0?-3.2:3.2}
      if(S.prog>-1e8){const gap=S.prog-b.s;if(gap>0&&gap<14&&Math.abs(b.lane-S.lat)<2.6)b.lt=S.lat>0?-3.4:3.4}if(Math.abs(b.lt)<.1)b.lt=(rnd()<.5?-1:1)*1.5;b.lane+=(b.lt-b.lane)*Math.min(1,dt*1.6);
-     const band=S.prog>-1e8?Math.max(.84,Math.min(1.28,1+(S.prog-b.s)/280)):1,q0=at(b.s,b.lane),tgt=b.vmax*band*(1-.3*curv[q0[3]]);
-     for(const p of pads)if(Math.abs(((b.s/d)%N+N)%N-p.i)<1.5&&Math.abs(b.lane-(p.x-P[p.i].x)*nx_[p.i]-(p.z-P[p.i].z)*nz_[p.i])<2)b.v=Math.max(b.v,b.vmax*1.25);
-     b.v+=(Math.sign(tgt-b.v)*Math.min(Math.abs(tgt-b.v),(tgt>b.v?7:12)*dt));b.s+=b.v*dt;b.hit-=dt;if(b.s>=T.laps*L)b.fin=S.t}
+     const band=S.prog>-1e8?Math.max(.84,Math.min(1.28,1+(S.prog-b.s)/280)):1,q0=at(b.s,b.lane),tgt=b.vmax*band*(1-.26*curv[q0[3]]);
+     for(const p of pads)if(Math.abs(((b.s/d)%N+N)%N-p.i)<1.5&&Math.abs(b.lane-(p.x-P[p.i].x)*nx_[p.i]-(p.z-P[p.i].z)*nz_[p.i])<2)b.v=Math.max(b.v,b.vmax*1.32);
+     b.v+=(Math.sign(tgt-b.v)*Math.min(Math.abs(tgt-b.v),(tgt>b.v?11:12)*dt));b.s+=b.v*dt;b.hit-=dt;if(b.s>=T.laps*L)b.fin=S.t}
     const q=at(b.s,b.lane);b.o.position.set(q[0],q[4]+.06,q[1]);let r=q[2]-b.o.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));b.o.rotation.y+=r*Math.min(1,dt*8);b.o.rotation.x=pitchAt(q[0],q[1],b.o.rotation.y,q[3]);
     if(b.o.userData.rig)for(const g of b.o.userData.rig)if(g.a==='wheel')g.n.rotation.x+=b.v*dt/.32}
    if(!drive||!S.o)return;const ox=S.o.position.x,oz=S.o.position.z,[ni,dist]=near(ox,oz,S.idx);
@@ -1994,7 +1994,7 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
    S.o.rotation.x=pitchAt(ox,oz,S.o.rotation.y,ni);
    if(dist>W/2+1.5)drive.v*=Math.pow(.6,dt);
    if(dist>BO-1.2){const k=(BO-1.2)/dist;S.o.position.x=P[ni].x+(ox-P[ni].x)*k;S.o.position.z=P[ni].z+(oz-P[ni].z)*k;if(S.wall<=0){drive.v*=.78;S.wall=.6;beep(110,.12,'sawtooth')}}S.wall-=dt;
-   for(const p of pads)if(Math.hypot(p.x-ox,p.z-oz)<2.6&&S.boostT<.6){S.boostT=1.5;L_.boostT=1.5;drive.v=Math.max(drive.v,10*SM*1.5);beep(990,.25,'sawtooth');msg('Turbo!','#e0762c')}
+   for(const p of pads)if(Math.hypot(p.x-ox,p.z-oz)<2.6&&S.boostT<.6){S.boostT=1.5;L_.boostT=1.5;drive.v=Math.max(drive.v,10*SM*2.4);beep(990,.25,'sawtooth');msg('Turbo!','#e0762c')}
    for(const b of bots){const dx=ox-b.o.position.x,dz=oz-b.o.position.z,dd=Math.hypot(dx,dz);if(dd<2.4&&dd>.01){const pu=2.4-dd,yaw=b.o.rotation.y,fx=Math.sin(yaw),fz=Math.cos(yaw),along=dx*fx+dz*fz,sx=dx-along*fx,sz=dz-along*fz,sl=Math.hypot(sx,sz)||1;
      S.o.position.x+=sx/sl*pu*.7;S.o.position.z+=sz/sl*pu*.7;const sd=Math.sign(fz*dx-fx*dz)||1;b.lt=Math.max(-3.6,Math.min(3.6,b.lane-sd*1.8));
      if(b.hit<=0){b.hit=.7;if(along<0)drive.v=Math.max(Math.min(drive.v,b.v),drive.v*.9);else b.v=Math.max(Math.min(b.v,drive.v),b.v*.9);beep(140,.1,'square')}}}
