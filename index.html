@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.9.1">
+<meta name="version" content="2.9.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -761,13 +761,17 @@ const tGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),tMat=new THREE.MeshSta
 const M4=new THREE.Matrix4(),C3=new THREE.Color();
 const trunkGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),leafGeo=new THREE.IcosahedronGeometry(.5,0),pineGeo=new THREE.ConeGeometry(.5,1,6).translate(0,.5,0);
 const trunkMat=new THREE.MeshStandardMaterial({color:'#7a5232',flatShading:true,roughness:1}),leafMat=new THREE.MeshStandardMaterial({flatShading:true,roughness:.9});
-function dropChunk(c){if(c.mesh){scene.remove(c.mesh);c.mesh.dispose();c.mesh=null}if(c.deco){c.deco.forEach(m=>{scene.remove(m);m.dispose()});c.deco=null}}
+const pebGeo=new THREE.IcosahedronGeometry(.5,0),tuftGeo=new THREE.ConeGeometry(.5,1,3),flowGeo=new THREE.ConeGeometry(.5,1,5),tinyMat=new THREE.MeshStandardMaterial({flatShading:true,roughness:.9}),TV=new THREE.Vector3();
+function dropChunk(c){if(c.mesh){scene.remove(c.mesh);c.mesh.dispose();c.mesh=null}if(c.tiny){c.tiny.forEach(m=>{scene.remove(m);m.dispose()});c.tiny=null}if(c.deco){c.deco.forEach(m=>{scene.remove(m);m.dispose()});c.deco=null}}
 function buildChunk(c){dropChunk(c);
- const m=new THREE.InstancedMesh(tGeo,tMat,CH*CH);m.receiveShadow=true;m.castShadow=true;let n=0;const trees=[];
+ const m=new THREE.InstancedMesh(tGeo,tMat,CH*CH);m.receiveShadow=true;m.castShadow=true;let n=0;const trees=[],tiny=[];
  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const q=y*CH+x,hv=c.h[q];if(!hv)continue;const i=c.ci*CH+x,j=c.cj*CH+y;
-  M4.makeScale(1,topY(hv)+4,1);M4.setPosition(i+.5,-4,j+.5);m.setMatrixAt(n,M4);C3.set(TT[c.t[q]].c).multiplyScalar(.93+hh(i,j,9)*.1);m.setColorAt(n,C3);n++;
+  M4.makeScale(1,topY(hv)+4,1);M4.setPosition(i+.5,-4,j+.5);m.setMatrixAt(n,M4);C3.set(TT[c.t[q]].c).multiplyScalar(.9+hh(i,j,9)*.11+(fbm(i*.09,j*.09,21)-.5)*.2);m.setColorAt(n,C3);n++;
   let tree=false;if(!c.ed.has(q)&&(c.t[q]===0||c.t[q]===8)&&hv>=2){const f=fbm(i*.03,j*.03,7);if(hh(i,j,11)<(f>.56?.07:.006)){const s=.8+hh(i,j,13)*.6;trees.push([i+.5,topY(hv),j+.5,hv>7||hh(i,j,12)<.3,s]);treeCells.set(enc2(i,j),.12*s+.08);tree=true}}
-  if(!tree&&treeCells.size)treeCells.delete(enc2(i,j))}
+  if(!tree&&treeCells.size)treeCells.delete(enc2(i,j));
+  if(!tree&&!c.ed.has(q)){const tt=c.t[q],r=hh(i,j,31),ty=topY(hv);
+   if(tt===1&&r<.045)tiny.push([i+.2+hh(i,j,32)*.6,ty,j+.2+hh(i,j,33)*.6,r<.015?'#f4e6dc':r<.03?'#e8b4b0':'#a8a49c',.12+hh(i,j,34)*.12,0]);
+   else if((tt===0||tt===8)&&r<.09)tiny.push([i+.2+hh(i,j,32)*.6,ty,j+.2+hh(i,j,33)*.6,tt===8?'#a89a48':r<.02?'#f2d24a':'#5aa040',.22+hh(i,j,34)*.2,r<.02&&tt===0?2:1])}}
  m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();scene.add(m);c.mesh=m;c.deco=[];
  if(trees.length){const tr=new THREE.InstancedMesh(trunkGeo,trunkMat,trees.length),lf=new THREE.InstancedMesh(leafGeo,leafMat,trees.length),pn=new THREE.InstancedMesh(pineGeo,leafMat,trees.length);let a=0,b=0;
   trees.forEach(([x,y,z,pine,s],ix)=>{M4.makeScale(.28*s,(pine?1:1.3)*s,.28*s);M4.setPosition(x,y,z);tr.setMatrixAt(ix,M4);
@@ -775,6 +779,10 @@ function buildChunk(c){dropChunk(c);
    else{M4.makeScale(1.9*s,1.6*s,1.9*s);M4.setPosition(x,y+1.9*s,z);lf.setMatrixAt(b,M4);lf.setColorAt(b,C3.set('#4e9a3a').multiplyScalar(.85+hh(x,z,4)*.3));b++}});
   pn.count=a;lf.count=b;const pnMap=[],lfMap=[];trees.forEach(([,,,pine],ix)=>(pine?pnMap:lfMap).push(ix));c.treeList=trees;tr.userData={chunk:c,map:null};pn.userData={chunk:c,map:pnMap};lf.userData={chunk:c,map:lfMap};
   for(const q of[tr,lf,pn]){if(!q.count){q.dispose();continue}q.castShadow=true;q.receiveShadow=true;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true;q.computeBoundingSphere();scene.add(q);c.deco.push(q)}}
+ if(tiny.length){const kinds=[[pebGeo,[]],[tuftGeo,[]],[flowGeo,[]]];tiny.forEach(t=>kinds[t[5]][1].push(t));c.tiny=[];
+  for(const[g,L]of kinds){if(!L.length)continue;const im=new THREE.InstancedMesh(g,tinyMat,L.length);
+   L.forEach(([x,y,z,col,sz,k],ix)=>{M4.makeRotationY(hh(x,z,35)*6.28);M4.scale(TV.set(sz,k===0?sz*.45:sz*(k===2?1.4:1),sz));M4.setPosition(x,y+(k===0?sz*.1:sz*.45),z);im.setMatrixAt(ix,M4);im.setColorAt(ix,C3.set(col))});
+   im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.computeBoundingSphere();scene.add(im);c.tiny.push(im)}}
  c.dirty=false}
 let focusX=0,focusZ=0,entsReady=false;const wild=[];
 function updateChunks(maxBuild=2){const ci=Math.floor(focusX/CH),cj=Math.floor(focusZ/CH),want=[];let built=0;
@@ -892,7 +900,7 @@ applyTod();renderWx();
 const GC={},MC={};
 function geo(s,n){const k=s+(n||'');if(GC[k])return GC[k];let q;
  if(s==='box')q=new THREE.BoxGeometry(1,1,1);else if(s==='sphere')q=new THREE.IcosahedronGeometry(.5,1);else if(s==='cylinder')q=new THREE.CylinderGeometry(.5,.5,1,n||10);
- else if(s==='cone')q=new THREE.ConeGeometry(.5,1,n||8);else if(s==='torus')q=new THREE.TorusGeometry(.4,.1,6,n||14);else if(s==='capsule'){q=new THREE.CapsuleGeometry(.25,.5,3,n||8);q.scale(2,1,2)}else return null;return GC[k]=q}
+ else if(s==='cone')q=new THREE.ConeGeometry(.5,1,n||8);else if(s==='torus')q=new THREE.TorusGeometry(.4,.1,6,n||14);else if(s==='capsule'){q=new THREE.CapsuleGeometry(.25,.5,3,n||8);q.scale(2,1,2)}else if(s==='rbox'){q=new THREE.BoxGeometry(1,1,1,2,2,2);const P=q.attributes.position;for(let i=0;i<P.count;i++){const v=[P.getX(i),P.getY(i),P.getZ(i)],e=v.map(a=>Math.abs(a)>.49),k=e[0]+e[1]+e[2],f=k===3?.84:k===2?.92:1;if(f<1)P.setXYZ(i,...v.map((a,j)=>e[j]?a*f:a))}q.computeVertexNormals()}else return null;return GC[k]=q}
 function mat(c,e){const k=c+(e?1:0);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.82,emissive:e?c:'#000000',emissiveIntensity:e?1.3:0}))}
 function mainColor(def){const n={};def.parts.forEach(p=>{if(p.s!=='light'&&!p.e)n[p.c]=(n[p.c]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
 let lightCount=0;
@@ -977,7 +985,7 @@ const ACC={
  antenne:(h,g,M)=>{for(const sx of[-1,1]){M(h,'cylinder',[sx*.1,.52,0],[.025,.2,.025],'#5a5f70');M(h,'sphere',[sx*.1,.64,0],[.07,.07,.07],'#b8f35a',true)}},
  zanne:(h,g,M)=>{for(const sx of[-1,1])M(h,'cone',[sx*.1,.12,.22],[.05,.1,.05],'#f4f1ea',false,null,4)}};
 function buildAvatar(av){const g=new THREE.Group();
- const B=(par,p,d,c)=>{const m=new THREE.Mesh(geo('box'),mat(c));m.position.fromArray(p);m.scale.fromArray(d);m.castShadow=true;par.add(m);return m};
+ const B=(par,p,d,c)=>{const m=new THREE.Mesh(geo('rbox'),mat(c));m.position.fromArray(p);m.scale.fromArray(d);m.castShadow=true;par.add(m);return m};
  const limb=(x,y)=>{const q=new THREE.Group();q.position.set(x,y,0);g.add(q);return q};
  const legL=limb(-.13,.8),legR=limb(.13,.8);
  for(const L of[legL,legR]){if(av.bot==='corti'){B(L,[0,-.17,0],[.25,.34,.27],av.botC);B(L,[0,-.52,0],[.22,.36,.24],av.skin)}else B(L,[0,-.36,0],[.25,.72,.27],av.botC);B(L,[0,-.76,.03],[.26,.09,.32],av.shoe)}
@@ -991,7 +999,7 @@ function buildAvatar(av){const g=new THREE.Group();
  const head=new THREE.Group();head.position.set(0,1.4,0);g.add(head);B(head,[0,.22,0],[.42,.42,.42],av.skin);
  const fm=new THREE.Mesh(faceGeo,faceMaterial(av.face));fm.position.set(0,.2,.212);head.add(fm);
  const hc=av.hairC,hr=av.hair;
- if(hr==='corti'||hr==='lunghi'||hr==='coda'){B(head,[0,.46,0],[.46,.1,.46],hc);B(head,[0,.3,-.19],[.46,.3,.08],hc)}
+ if(hr==='corti'||hr==='lunghi'||hr==='coda'){B(head,[0,.46,0],[.47,.11,.47],hc);B(head,[0,.27,-.195],[.47,.36,.09],hc);for(const sx of[-1,1])B(head,[sx*.215,.36,-.04],[.06,.2,.36],hc)}
  if(hr==='lunghi'){B(head,[0,.1,-.21],[.46,.62,.1],hc);B(head,[-.22,.2,-.04],[.06,.44,.34],hc);B(head,[.22,.2,-.04],[.06,.44,.34],hc)}
  if(hr==='coda'){B(head,[0,.32,-.27],[.14,.14,.12],hc);B(head,[0,.08,-.3],[.12,.34,.12],hc)}
  if(hr==='cresta')B(head,[0,.52,-.02],[.09,.2,.42],hc);
@@ -1415,7 +1423,7 @@ function makeHero(){if(hero)scene.remove(hero);const A=buildAvatar(st.av);hero=A
 let heroRot=(st.player.yaw||0)+Math.PI,heroMoving=false;
 function placeHero(){hero.position.set(pl.x,feet,pl.z);hero.rotation.y=heroRot;hero.visible=mode==='isola'||(mode==='terza'&&!drive)}
 function animHero(t){const A=hero.userData.A;if(!A)return;const s=heroMoving?Math.sin(walkT):0,idle=heroMoving?0:Math.sin(t*1.6)*.05;
- A.legL.rotation.x=s*.7;A.legR.rotation.x=-s*.7;A.armL.rotation.x=-s*.6+idle;A.armR.rotation.x=s*.6-idle;A.head.rotation.y=heroMoving?0:Math.sin(t*.5)*.15}
+ A.legL.rotation.x=s*.7;A.legR.rotation.x=-s*.7;A.armL.rotation.x=-s*.6+idle;A.armR.rotation.x=s*.6-idle;A.head.rotation.y=heroMoving?0:Math.sin(t*.5)*.07}
 const avRow=(lab,key,opts)=>'<h3>'+lab+'</h3><div class="chips">'+opts.map(([v,n])=>'<button data-av="'+key+'" data-v="'+v+'"'+(st.av[key]===v?' class="on"':'')+'>'+n+'</button>').join('')+'</div>';
 const avCol=(lab,key,list)=>'<h3>'+lab+'</h3><div class="sw" style="padding:0;flex-wrap:wrap">'+list.map(c=>'<button data-av="'+key+'" data-v="'+c+'" aria-label="'+lab+'" style="background:'+c+'"'+(st.av[key]===c?' class="on"':'')+'></button>').join('')+'</div>';
 function renderAvatar(){$('#avBody').innerHTML=avRow('Viso','face',FACES)+avRow('Capelli','hair',HAIR)+avCol('Colore capelli','hairC',HAIRC)+avCol('Pelle','skin',SKIN)+avRow('Sopra','top',TOPS)+avCol('Colore sopra','topC',PAL)+avRow('Sotto','bot',BOTS)+avCol('Colore sotto','botC',PAL)+avCol('Scarpe','shoe',PAL)}
