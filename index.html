@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.1.2">
+<meta name="version" content="3.2.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +171,8 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
   <button class="row" id="wAvatar"><span>Personaggio</span></button>
   <button class="row" id="wCenter"><span>Centra la vista</span></button>
   <button class="row" id="wVoice" hidden><span>Voce di Zeta</span><i class="tg" id="voiceTg"></i></button>
+  <button class="row" id="wExport"><span>Salva il mondo in un file</span></button>
+  <button class="row" id="wImport"><span id="wImportTxt">Carica un mondo da file</span></button><input type="file" id="impFile" accept=".json,application/json" hidden>
   <button class="row warn" id="wNew"><span id="wNewTxt">Nuovo mondo</span></button>
   <button class="row warn" id="wClear"><span id="wClearTxt">Togli tutti gli oggetti</span></button>
   <button class="row" id="wLlm" hidden><span>Zeta sul telefono</span><b class="tag" id="llmTxt"></b><i class="tg" id="llmTg"></i></button>
@@ -817,7 +819,8 @@ if(!st){let old=null;try{old=JSON.parse(localStorage.getItem('isola51-v1')||'nul
   placed:[{k:'c:palma',p:[-5,0,-3],r:0,s:1},{k:'c:palma',p:[-6.5,0,-1],r:60,s:.85},{k:'c:roccia',p:[-3.5,0,-.5],r:20,s:1},{k:'c:falo',p:[0,0,4.5],r:0,s:1},{k:'c:lampione',p:[3.8,0,3],r:0,s:1},{k:'c:albero',p:[6,0,-5],r:0,s:1.1},{k:'c:cespuglio',p:[4.5,0,-4],r:0,s:1}]}}
 if(!st.seed)st.seed=1+Math.floor(Math.random()*99999);st.ed=st.ed||{};delete st.ter;delete st.alien;SEED=st.seed;
 for(const key in st.ed){const[i,j]=key.split(',').map(Number),ci=Math.floor(i/CH),cj=Math.floor(j/CH),n=(j-cj*CH)*CH+(i-ci*CH),ck=ckey(ci,cj);let E=edBy.get(ck);if(!E){E=new Map();edBy.set(ck,E)}E.set(n,st.ed[key])}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{if(window.__noSave)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(!save.w){save.w=1;toast('Memoria piena: salva il mondo in un file da Mondo')}}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const defOf=k=>k.startsWith('c:')?LIBMAP[k.slice(2)]:st.custom[k];
 
 /* ---------- scena ---------- */
@@ -1500,6 +1503,17 @@ function makeArms(){arms.clear();const av=st.av,sl=av.top==='canotta'?av.skin:av
 entsReady=true;landSpot();feet=surfY(pl.x,pl.z);makeHero();makeArms();orb.target.set(pl.x,Math.max(.5,feet+.5),pl.z);orb.update();
 function landSpot(){if(H[cellAt(pl.x,pl.z)]>0)return;for(let r=1;r<90;r++)for(let a=0;a<16;a++){const x=pl.x+Math.cos(a/16*6.283)*r,z=pl.z+Math.sin(a/16*6.283)*r;if(H[cellAt(x,z)]>0){pl.x=x;pl.z=z;return}}}
 function savePlayer(){st.player.p=[+pl.x.toFixed(2),+pl.z.toFixed(2)];st.player.yaw=+pl.yaw.toFixed(3);save()}
+/* salvataggio su file: esporta e importa tutto il mondo */
+async function exportWorld(){savePlayer();const d=new Date(),p2=n=>String(n).padStart(2,'0'),name='Sayland '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())+'.json';
+ const file=new File([JSON.stringify({app:'Sayland',v:1,date:d.toISOString(),st})],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mondo Sayland'});toast('Mondo salvato');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Mondo salvato')}
+$('#wExport').onclick=exportWorld;
+let impArm=0;$('#wImport').onclick=()=>{if(Date.now()-impArm>4000){impArm=Date.now();$('#wImportTxt').textContent='Sostituisce il mondo attuale: tocca di nuovo';setTimeout(()=>$('#wImportTxt').textContent='Carica un mondo da file',4000);return}impArm=0;$('#wImportTxt').textContent='Carica un mondo da file';$('#impFile').click()};
+$('#impFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),ns=j&&j.app==='Sayland'?j.st:j;if(!ns||typeof ns!=='object'||!Array.isArray(ns.inv)||!Array.isArray(ns.placed))throw 0;
+  window.__noSave=true;try{localStorage.setItem(KEY+'-prima',localStorage.getItem(KEY)||'')}catch(er){}localStorage.setItem(KEY,JSON.stringify(ns));toast('Mondo caricato');setTimeout(()=>location.reload(),700)}
+ catch(err){window.__noSave=false;toast('Questo file non è un mondo Sayland')}};
 function setMode(m){if(m==='isola'&&drive)endDrive();if(m!=='isola'&&terMode)setTerMode(false);armed=null;const was=mode;mode=m;fp=m!=='isola';
  document.body.classList.toggle('fp',fp);document.body.classList.toggle('prima',m==='prima');const fb=$('#nav [data-s="fp"]');fb.classList.toggle('on',fp);fb.setAttribute('aria-pressed',fp);$('#fpTxt').textContent=m==='isola'?'Esplora':m==='terza'?'3ª persona':'1ª persona';
  select(null);closeSheets();joy.x=joy.y=0;arms.visible=m==='prima'&&!drive;
