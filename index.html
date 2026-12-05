@@ -761,7 +761,7 @@ const tGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),tMat=new THREE.MeshSta
 const M4=new THREE.Matrix4(),C3=new THREE.Color();
 const trunkGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),leafGeo=new THREE.IcosahedronGeometry(.5,0),pineGeo=new THREE.ConeGeometry(.5,1,6).translate(0,.5,0);
 const trunkMat=new THREE.MeshStandardMaterial({color:'#7a5232',flatShading:true,roughness:1}),leafMat=new THREE.MeshStandardMaterial({flatShading:true,roughness:.9});
-const pebGeo=new THREE.IcosahedronGeometry(.5,0),tuftGeo=new THREE.ConeGeometry(.5,1,3),flowGeo=new THREE.ConeGeometry(.5,1,5),tinyMat=new THREE.MeshStandardMaterial({flatShading:true,roughness:.9}),TV=new THREE.Vector3();
+const pebGeo=new THREE.IcosahedronGeometry(.5,0),tuftGeo=new THREE.ConeGeometry(.5,1,3),flowGeo=new THREE.ConeGeometry(.5,1,5),tinyMat=new THREE.MeshStandardMaterial({flatShading:true,roughness:.9}),TV=new THREE.Vector3(),TP=new THREE.Vector3(),TU=new THREE.Vector3(0,1,0),TQ=new THREE.Quaternion();
 function dropChunk(c){if(c.mesh){scene.remove(c.mesh);c.mesh.dispose();c.mesh=null}if(c.tiny){c.tiny.forEach(m=>{scene.remove(m);m.dispose()});c.tiny=null}if(c.deco){c.deco.forEach(m=>{scene.remove(m);m.dispose()});c.deco=null}}
 function buildChunk(c){dropChunk(c);
  const m=new THREE.InstancedMesh(tGeo,tMat,CH*CH);m.receiveShadow=true;m.castShadow=true;let n=0;const trees=[],tiny=[];
@@ -781,7 +781,7 @@ function buildChunk(c){dropChunk(c);
   for(const q of[tr,lf,pn]){if(!q.count){q.dispose();continue}q.castShadow=true;q.receiveShadow=true;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true;q.computeBoundingSphere();scene.add(q);c.deco.push(q)}}
  if(tiny.length){const kinds=[[pebGeo,[]],[tuftGeo,[]],[flowGeo,[]]];tiny.forEach(t=>kinds[t[5]][1].push(t));c.tiny=[];
   for(const[g,L]of kinds){if(!L.length)continue;const im=new THREE.InstancedMesh(g,tinyMat,L.length);
-   L.forEach(([x,y,z,col,sz,k],ix)=>{M4.makeRotationY(hh(x,z,35)*6.28);M4.scale(TV.set(sz,k===0?sz*.45:sz*(k===2?1.4:1),sz));M4.setPosition(x,y+(k===0?sz*.1:sz*.45),z);im.setMatrixAt(ix,M4);im.setColorAt(ix,C3.set(col))});
+   L.forEach(([x,y,z,col,sz,k],ix)=>{TQ.setFromAxisAngle(TU,hh(x,z,35)*6.28);M4.compose(TP.set(x,y+(k===0?sz*.1:sz*.45),z),TQ,TV.set(sz,k===0?sz*.45:sz*(k===2?1.4:1),sz));im.setMatrixAt(ix,M4);im.setColorAt(ix,C3.set(col))});
    im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.computeBoundingSphere();scene.add(im);c.tiny.push(im)}}
  c.dirty=false}
 let focusX=0,focusZ=0,entsReady=false;const wild=[];
