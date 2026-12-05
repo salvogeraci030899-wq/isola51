@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Isola 51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.6.0">
+<meta name="version" content="2.6.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -136,7 +136,7 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
 .empty{grid-column:1/-1;color:var(--dim);padding:18px 0;font-size:15px}
 .body{padding:0 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .body h3{margin:6px 0 0;font-size:14px;color:var(--dim);font-weight:700}
-.body .chips{padding:0}
+.body .chips{padding:0}.body>*{flex:none}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);min-height:52px;text-align:left;width:100%}
 .row span{flex:1}.row.warn{color:#ffb0a8}
 .tg{width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;flex:none;transition:background .2s}
@@ -1421,7 +1421,9 @@ function updatePlayer(dt){
 /* ---------- veicoli guidabili ---------- */
 let rideT=0;
 function nearVehicle(){let best=null,bd=2.2;for(const o of placed){if(!o.userData.veh)continue;const d=Math.hypot(o.position.x-pl.x,o.position.z-pl.z)-(o.userData.rad||1)*o.scale.x;if(d<bd){bd=d;best=o}}return best}
-function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14};document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
+function closedVeh(o){const df=o.userData.rec&&defOf(o.userData.rec.k);if(!df||!df.parts)return false;let top=0;for(const p of df.parts)if(p.p&&p.d)top=Math.max(top,p.p[1]+p.d[1]/2);
+ return df.parts.some(p=>p.p&&p.d&&p.s!=='light'&&p.a!=='wheel'&&p.d[0]>.5&&p.d[2]>.5&&p.p[1]-p.d[1]/2>Math.max(.6,top*.55)&&Math.abs(p.p[0])<p.d[0]/2)}
+function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14,closed:closedVeh(o)};document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
  $('#ride').hidden=false;$('#ride').textContent='Scendi';hint('<b>'+esc(defOf(o.userData.rec.k).name)+'</b> · joystick su per andare, ai lati per sterzare')}
 function endDrive(){const o=drive.o,rc=o.userData.rec;if(drive.type==='fly'){o.position.y=Math.max(surfY(o.position.x,o.position.z),-.6);o.rotation.x=o.rotation.z=0}drive=null;document.body.classList.remove('driving');
  rc.p=[+o.position.x.toFixed(2),0,+o.position.z.toFixed(2)];rc.r=Math.round(o.rotation.y*180/Math.PI);
@@ -1442,7 +1444,7 @@ function updateDrive(dt,t){const o=drive.o,ty=drive.type;let thr=joy.y,str=joy.x
  pl.x=o.position.x;pl.z=o.position.z;
  const a=o.rotation.y+drive.cy,dist=4+(o.userData.rad||1)*o.scale.x*2.2,tp=new THREE.Vector3(o.position.x-Math.sin(a)*dist,o.position.y+2+(o.userData.h||1)*o.scale.x,o.position.z-Math.cos(a)*dist);
  const A=hero.userData.A,seat=Math.max(.35,Math.min(1.1,(o.userData.h||1)*o.scale.x*.3));
- hero.visible=mode==='terza';hero.position.set(o.position.x,o.position.y+seat-.5,o.position.z);hero.rotation.set(0,o.rotation.y,0);
+ const hip=A&&A.legL?A.legL.position.y*hero.scale.y:.8;hero.visible=mode==='terza'&&!drive.closed;hero.position.set(o.position.x,o.position.y+seat-hip+.12,o.position.z);hero.rotation.set(0,o.rotation.y,0);
  if(A){A.legL.rotation.x=A.legR.rotation.x=-1.45;A.armL.rotation.x=A.armR.rotation.x=-1.1;A.head.rotation.y=0}
  if(mode==='prima'){const yaw=o.rotation.y+drive.cy,hy=o.position.y+seat+.75;cam.position.set(o.position.x+Math.sin(o.rotation.y)*.1,hy,o.position.z+Math.cos(o.rotation.y)*.1);cam.rotation.set(-.08,yaw+Math.PI,0,'YXZ');drive.cy*=Math.pow(.5,dt)}
  else{cam.position.lerp(tp,Math.min(1,dt*4));cam.lookAt(o.position.x,o.position.y+(o.userData.h||1)*o.scale.x*.6,o.position.z);drive.cy*=Math.pow(.4,dt)}}
