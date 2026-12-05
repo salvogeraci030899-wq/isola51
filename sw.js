@@ -1,6 +1,6 @@
 // Sayland: tiene in cache il gioco e la libreria 3D, così si apre anche offline
-const CACHE = 'isola51-v17';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+const CACHE = 'isola51-v18';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/sayland-180.png', './icons/sayland-192.png', './icons/sayland-512.png',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'];
 
 self.addEventListener('install', e => {
