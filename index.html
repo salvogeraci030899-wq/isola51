@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.1.1">
+<meta name="version" content="3.1.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -640,7 +640,11 @@ VH('Pedalò','pedalo',[S([-.55,.25,0],[.4,.4,2.2],'#f4f1ea',8),S([.55,.25,0],[.4
 function planeG(c,c2){return[Cy([0,1.2,0],[.8,4,.8],c,10,[90,0,0]),Co([0,1.2,2.3],[.8,.7,.8],c,10,[90,0,0]),B([0,1.1,.2],[5,.1,.9],c2),B([0,1.6,-1.8],[.08,.9,.6],c2),B([0,1.25,-1.8],[1.8,.08,.5],c2),B([0,1.45,.8],[.6,.3,.7],'#9fd8ff'),rl(B([0,1.2,2.68],[1.4,.12,.04],'#2b2d3a'),'spinz'),B([0,.45,.9],[.08,.8,.08],'#2b2d3a'),rl(Cy([0,.25,.9],[.4,.12,.4],'#1a1a1a',8,[0,0,90]),'wheel')]}
 VH('Aereo','aereo aeroplano airplane',planeG('#f4f1ea','#d9373a'),'fly');VH('Aereo giallo','aereo biplano',planeG('#ffd04d','#3f6fd0'),'fly');
 VH('Jet','jet caccia aereo a reazione',[Cy([0,1.2,0],[.7,4.5,.7],'#8a8f96',8,[90,0,0]),Co([0,1.2,2.7],[.7,1,.7],'#8a8f96',8,[90,0,0]),B([0,1.1,-.3],[3.6,.08,1.8],'#7c8188',[0,0,0]),B([0,1.7,-1.9],[.06,1,.8],'#7c8188'),B([0,1.55,1.2],[.5,.3,1],'#2b3a5a'),S([0,1.2,-2.3],[.5,.5,.2],'#ff8a2a',true)],'fly');
-function heli(c){return[S([0,1.2,0],[1.4,1.3,2],c),S([0,1.3,.55],[1.1,.8,.8],'#9fd8ff'),Cy([0,1.3,-1.8],[.25,2.4,.25],c,6,[90,0,0]),B([0,1.6,-2.9],[.05,.7,.4],c),rl(B([0,2.05,0],[4.4,.05,.25],'#2b2d3a'),'spin'),rl(B([0,2.05,0],[.25,.05,4.4],'#2b2d3a'),'spin'),Cy([0,1.95,0],[.2,.25,.2],'#2b2d3a',6),B([-.55,.3,0],[.08,.08,2],'#2b2d3a'),B([.55,.3,0],[.08,.08,2],'#2b2d3a'),B([-.55,.6,0],[.06,.6,.06],'#2b2d3a'),B([.55,.6,0],[.06,.6,.06],'#2b2d3a')]}
+function heli(c){const d=dk(c,.72),g='#2b2d3a',P=[S([0,1.25,.1],[1.5,1.35,2.3],c,10),B([0,.78,.05],[1.15,.32,1.8],d),S([0,1.4,.78],[1.16,.88,.95],'#9fd8ff',10),B([0,1.18,.0],[1.53,.12,1.7],'#f4f1ea'),
+ B([0,1.97,-.2],[.82,.34,1.15],d),Cy([-.25,1.98,-.85],[.2,.3,.2],g,6,[90,0,0]),Cy([.25,1.98,-.85],[.2,.3,.2],g,6,[90,0,0]),
+ Co([0,1.45,-2.05],[.44,2.7,.44],c,6,[-90,0,0]),B([0,1.98,-3.25],[.07,.95,.55],c,[-18,0,0]),B([0,1.5,-2.95],[1.05,.05,.36],c),Cy([.12,1.95,-3.32],[.85,.03,.85],g,10,[0,0,90]),
+ rl(B([0,2.25,-.1],[4.8,.05,.26],g),'spin'),rl(B([0,2.25,-.1],[.26,.05,4.8],g),'spin'),Cy([0,2.16,-.1],[.24,.26,.24],g,6)];
+ for(const sx of[-1,1])P.push(B([sx*.62,.16,.1],[.09,.09,2.3],g),B([sx*.62,.24,1.33],[.09,.09,.32],g,[-35,0,0]),B([sx*.5,.45,.6],[.06,.58,.06],g,[0,0,sx*-22]),B([sx*.5,.45,-.4],[.06,.58,.06],g,[0,0,sx*-22]));return P}
 VH('Elicottero','elicottero helicopter',heli('#d9373a'),'fly');VH('Elicottero di soccorso','elicottero soccorso',heli('#ffd04d'),'fly');
 for(const[cn,,c]of COLF.slice(0,6))VH('Mongolfiera '+cn,'mongolfiera pallone aerostatico',(()=>{const w=cn==='bianca'?'#d9373a':'#f4f1ea',P=[S([0,4,0],[3.2,3.6,3.2],c,12),Co([0,2.15,0],[1.75,1.3,1.75],c,12,[180,0,0]),Cy([0,4,0],[3.26,.34,3.26],w,12),Cy([0,5.15,0],[2.55,.3,2.55],w,12),S([0,5.72,0],[.9,.2,.9],w,12),Cy([0,1.5,0],[.62,.12,.62],'#6b4430',8),B([0,.45,0],[1,.8,1],'#a0663c'),B([0,.86,0],[1.06,.08,1.06],'#6b4430'),B([0,.45,0],[1.02,.06,1.02],'#7a4a22'),Co([0,1.2,0],[.18,.35,.18],'#ffb347',5),{...Co([0,1.24,0],[.1,.26,.1],'#ffe27a',5),e:true}];for(const[x,z]of[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]])P.push(Cy([x*.75,1.15,z*.75],[.03,.7,.03],'#3a2a1e',4,[z*-14,0,x*14]));return P})(),'fly');
 VH('Razzo','razzo missile spaziale rocket',[Cy([0,2.5,0],[1.2,4,1.2],'#f4f1ea',10),Co([0,5.1,0],[1.2,1.2,1.2],'#d9373a',10),...[0,1,2,3].map(i=>B([Math.cos(i*1.57)*.7,.8,Math.sin(i*1.57)*.7],[.06,1.4,.8],'#d9373a',[0,-i*90,0])),S([0,3.4,.6],[.4,.4,.1],'#6fc8f0',true),Co([0,.25,0],[.8,.5,.8],'#ff8a2a',8,[180,0,0],true)],'fly');
@@ -755,8 +759,8 @@ function biomeAt(i,j){const d=Math.hypot(i,j),k=Math.min(1,Math.max(0,(d-120)/26
  if(tp<.38)return 5;if(tp>.585){if(wt<.45)return 3;if(wt>.535)return 4;return 2}if(wt>.55)return 1;if(tp>.53&&wt<.47)return 2;return 0}
 function genCell(i,j){const d=Math.hypot(i,j),cont=fbm(i*.008,j*.008,1)+.2*Math.max(0,1-d/55),det=fbm(i*.04,j*.04,2),mnt=fbm(i*.012,j*.012,3),dry=fbm(i*.006,j*.006,4);
  const e=cont+(det-.5)*.12;if(e<.47)return[0,1];const eh=Math.max(.47,cont+(det-.5)*.012);
- const hgt=Math.min(MAXH,1+Math.floor((eh-.47)*(eh-.47)*90+(eh-.47)*6+Math.max(0,mnt-.56)*70*Math.min(1,(e-.47)*10)));
- const b=biomeAt(i,j);let t=hgt<=1?(b===5?4:1):b===3?1:b===2?8:b===5?4:b===4?10:b===0&&dry>.66?8:0;if(hgt>10)t=3;if(hgt>15)t=4;return[hgt,t]}
+ let hgt=Math.min(MAXH,1+Math.floor((eh-.47)*(eh-.47)*90+(eh-.47)*6+Math.max(0,mnt-.56)*70*Math.min(1,(e-.47)*10)));
+ const b=biomeAt(i,j);if((b===3||b===2)&&hgt<=7)hgt=Math.max(1,Math.round(1+(hgt-1)*.45));if(hgt===2&&e<.5)hgt=1;let t=hgt<=1?(b===5?4:1):b===3?1:b===2?8:b===5?4:b===4?10:b===0&&dry>.66?8:0;if(hgt>10)t=3;if(hgt>15)t=4;return[hgt,t]}
 const treeCells=new Map(),chunks=new Map(),edBy=new Map(),ckey=(ci,cj)=>ci+','+cj;
 function genChunk(ci,cj){const c={ci,cj,h:new Uint8Array(CH*CH),t:new Uint8Array(CH*CH),ed:new Set(),mesh:null,deco:null,dirty:true};
  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const v=genCell(ci*CH+x,cj*CH+y);c.h[y*CH+x]=v[0];c.t[y*CH+x]=v[1]}
@@ -825,7 +829,7 @@ const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const s
 const skyU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},low:{value:new THREE.Color()},hor:{value:new THREE.Color()}};
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(600,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false,
  vertexShader:'varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top,mid,low,hor;varying vec3 vd;void main(){float h=normalize(vd).y;vec3 c=h<.0?hor:h<.09?mix(hor,low,smoothstep(0.,.09,h)):h<.3?mix(low,mid,(h-.09)/.21):mix(mid,top,min(1.,(h-.3)/.5));gl_FragColor=vec4(c,1.);}'}));
+ fragmentShader:'uniform vec3 top,mid,low,hor;varying vec3 vd;void main(){float h=normalize(vd).y;vec3 c=mix(hor,low,smoothstep(-.03,.3,h));c=mix(c,mid,smoothstep(.18,.55,h));c=mix(c,top,smoothstep(.45,1.,h));gl_FragColor=vec4(c,1.);}'}));
 skyDome.renderOrder=-10;skyDome.frustumCulled=false;scene.add(skyDome);
 scene.fog=new THREE.Fog('#e9a79e',58,300);
 const cam=new THREE.PerspectiveCamera(50,1,.1,800);cam.position.set(15,12,17);
