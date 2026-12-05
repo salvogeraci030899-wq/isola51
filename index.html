@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.4.2">
+<meta name="version" content="3.4.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1360,10 +1360,11 @@ const fab=document.createElement('button');fab.id='fab';fab.type='button';fab.se
 fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';$('#nav').parentNode.append(fab);
 let fabPos=null,fx=0,fy=0,fd=null;try{fabPos=JSON.parse(localStorage.getItem('sayland-fab')||'null')}catch(e){}
 const fabS=()=>fab.offsetWidth||58,land=()=>innerWidth>innerHeight;
-function fabMargins(){return{l:land()?46:10,r:land()?46:10,t:land()?10:52,b:land()?6:10}}
-function fabHome(){const S=fabS();return[(innerWidth-S)/2,innerHeight-S-(land()?6:10)]}
+function fabMargins(){return{l:land()?50:14,r:land()?50:14,t:land()?16:58,b:land()?14:26}}
+const FAB_CORNER=44;
+function fabHome(){const S=fabS();return[(innerWidth-S)/2,innerHeight-S-fabMargins().b]}
 function fabSpot(){if(!fabPos)return fabHome();const S=fabS(),m=fabMargins(),W=innerWidth,Hh=innerHeight,f=Math.min(1,Math.max(0,fabPos.f));
- const ax=m.l+f*(W-S-m.l-m.r),ay=m.t+f*(Hh-S-m.t-m.b);return fabPos.e==='l'?[m.l,ay]:fabPos.e==='r'?[W-S-m.r,ay]:fabPos.e==='t'?[ax,m.t]:[ax,Hh-S-m.b]}
+ const C=FAB_CORNER,ax=m.l+C+f*Math.max(0,W-S-m.l-m.r-2*C),ay=m.t+C+f*Math.max(0,Hh-S-m.t-m.b-2*C);return fabPos.e==='l'?[m.l,ay]:fabPos.e==='r'?[W-S-m.r,ay]:fabPos.e==='t'?[ax,m.t]:[ax,Hh-S-m.b]}
 function fabSet(x,y,ms){fx=x;fy=y;fab.style.transition=ms?'transform '+ms+'ms cubic-bezier(.2,.9,.3,1)':'none';fab.style.transform='translate('+x+'px,'+y+'px)'+(fd&&fd.moved?' scale(1.08)':'')}
 function fabPlace(ms){const[x,y]=fabSpot();fabSet(x,y,ms)}
 new MutationObserver(()=>{if(document.body.classList.contains('navDown')&&!fd)fabPlace(0)}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -1374,7 +1375,7 @@ function fabMove(x,y){if(!fd)return;const dx=x-fd.sx,dy=y-fd.sy;if(!fd.moved&&Ma
 function fabEnd(){if(!fd)return;const moved=fd.moved;fd=null;fab.classList.remove('drag');
  if(!moved){const[hx,hy]=fabHome();fabSet(hx,hy,110);setTimeout(()=>{navUp()},100);return}
  const S=fabS(),m=fabMargins(),W=innerWidth,Hh=innerHeight,cx=fx+S/2,cy=fy+S/2,d={l:cx,r:W-cx,t:cy,b:Hh-cy},e=Object.keys(d).sort((a,b)=>d[a]-d[b])[0];
- fabPos={e,f:e==='l'||e==='r'?(fy-m.t)/Math.max(1,Hh-S-m.t-m.b):(fx-m.l)/Math.max(1,W-S-m.l-m.r)};try{localStorage.setItem('sayland-fab',JSON.stringify(fabPos))}catch(er){}fabPlace(160)}
+ const C=FAB_CORNER;fabPos={e,f:Math.min(1,Math.max(0,e==='l'||e==='r'?(fy-m.t-C)/Math.max(1,Hh-S-m.t-m.b-2*C):(fx-m.l-C)/Math.max(1,W-S-m.l-m.r-2*C)))};try{localStorage.setItem('sayland-fab',JSON.stringify(fabPos))}catch(er){}fabPlace(160)}
 if(TOUCHDEV){fab.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fabStart(t.clientX,t.clientY)},{passive:false});
  fab.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];fabMove(t.clientX,t.clientY)},{passive:false});
  fab.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();fabEnd()},{passive:false});fab.addEventListener('touchcancel',()=>fabEnd())}
