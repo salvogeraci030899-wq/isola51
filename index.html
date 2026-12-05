@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.3.0">
+<meta name="version" content="3.3.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1573,9 +1573,14 @@ let rideT=0;
 function nearVehicle(){let best=null,bd=2.2;for(const o of placed){if(!o.userData.veh)continue;const d=Math.hypot(o.position.x-pl.x,o.position.z-pl.z)-(o.userData.rad||1)*o.scale.x;if(d<bd){bd=d;best=o}}return best}
 function closedVeh(o){const df=o.userData.rec&&defOf(o.userData.rec.k);if(!df||!df.parts)return false;let top=0;for(const p of df.parts)if(p.p&&p.d)top=Math.max(top,p.p[1]+p.d[1]/2);
  return df.parts.some(p=>p.p&&p.d&&p.s!=='light'&&p.a!=='wheel'&&p.d[0]>.5&&p.d[2]>.5&&p.p[1]-p.d[1]/2>Math.max(.6,top*.55)&&Math.abs(p.p[0])<p.d[0]/2)}
-function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14,closed:closedVeh(o)};document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
+const OPENV=/moto|scooter|bicicletta|go_kart|^barca|gommone|canoa|pedalo|motoscafo|mongolfiera|tappeto/;
+function vehInfo(o){const id=(o.userData.rec&&o.userData.rec.k||'').replace(/^c:/,''),lib=!!LIBMAP[id],open=lib?OPENV.test(id):!closedVeh(o),stand=/mongolfiera/.test(id);
+ const seatU=stand?.36:/go_kart/.test(id)?.35:/canoa/.test(id)?.3:/pedalo/.test(id)?.8:/barca|gommone|motoscafo/.test(id)?.6:/tappeto/.test(id)?.25:/moto|scooter|bicicletta/.test(id)?.9:Math.max(.3,Math.min(1,(o.userData.h||1)*.3));
+ const r0=o.rotation.clone();o.rotation.set(0,0,0);o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o);o.rotation.copy(r0);o.updateMatrixWorld(true);
+ return{open,stand,seat:seatU*o.scale.x,len:bb.max.z-bb.min.z,H:bb.max.y-bb.min.y,front:bb.max.z-o.position.z}}
+function startDrive(o){drive={o,v:0,cy:0,type:o.userData.veh,alt:14,...vehInfo(o)};drive.closed=!drive.open;document.body.classList.add('driving');arms.visible=false;cam.fov=60;cam.updateProjectionMatrix();select(null);
  $('#ride').hidden=false;$('#ride').textContent='Scendi';hint('<b>'+esc(defOf(o.userData.rec.k).name)+'</b> · joystick su per andare, ai lati per sterzare')}
-function endDrive(){const o=drive.o,rc=o.userData.rec;if(drive.type==='fly'){o.position.y=Math.max(surfY(o.position.x,o.position.z),-.6);o.rotation.x=o.rotation.z=0}drive=null;document.body.classList.remove('driving');
+function endDrive(){const o=drive.o,rc=o.userData.rec;o.visible=true;if(drive.type==='fly'){o.position.y=Math.max(surfY(o.position.x,o.position.z),-.6);o.rotation.x=o.rotation.z=0}drive=null;document.body.classList.remove('driving');
  rc.p=[+o.position.x.toFixed(2),0,+o.position.z.toFixed(2)];rc.r=Math.round(o.rotation.y*180/Math.PI);
  const R0=(o.userData.rad||1)*o.scale.x+.8;let ok=false;for(let i=0;i<12&&!ok;i++){const a=o.rotation.y+Math.PI/2+i*.52,x=o.position.x+Math.sin(a)*R0,z=o.position.z+Math.cos(a)*R0,k=cellAt(x,z);if(k>=0&&H[k]>0){pl.x=x;pl.z=z;ok=true}}
  if(!ok)landSpot();feet=surfY(pl.x,pl.z);vy=0;pl.yaw=o.rotation.y+Math.PI;heroRot=pl.yaw+Math.PI;arms.visible=mode==='prima';cam.fov=mode==='prima'?70:60;cam.updateProjectionMatrix();save();savePlayer();if(fp)hint('<b>Esplora</b> · joystick per camminare, trascina per guardarti intorno')}
@@ -1592,12 +1597,15 @@ function updateDrive(dt,t){const o=drive.o,ty=drive.type;let thr=joy.y,str=joy.x
  else{const g=Math.max(surfY(o.position.x,o.position.z),-.6)+drive.alt;o.position.y+=(g-o.position.y)*Math.min(1,dt*1.5);o.rotation.z=-str*.18;o.rotation.x=-thr*.08}
  if(o.userData.rig)for(const g of o.userData.rig)if(g.a==='wheel')g.n.rotation.x+=drive.v*dt/.32;
  pl.x=o.position.x;pl.z=o.position.z;
- const a=o.rotation.y+drive.cy,dist=4+(o.userData.rad||1)*o.scale.x*2.2,tp=new THREE.Vector3(o.position.x-Math.sin(a)*dist,o.position.y+2+(o.userData.h||1)*o.scale.x,o.position.z-Math.cos(a)*dist);
- const A=hero.userData.A,seat=Math.max(.35,Math.min(1.1,(o.userData.h||1)*o.scale.x*.3));
- const hip=A&&A.legL?A.legL.position.y*hero.scale.y:.8;hero.visible=mode==='terza'&&!drive.closed;hero.position.set(o.position.x,o.position.y+seat-hip+.12,o.position.z);hero.rotation.set(0,o.rotation.y,0);
- if(A){A.legL.rotation.x=A.legR.rotation.x=-1.45;A.armL.rotation.x=A.armR.rotation.x=-1.1;A.head.rotation.y=0}
- if(mode==='prima'){const yaw=o.rotation.y+drive.cy,hy=o.position.y+seat+.75;cam.position.set(o.position.x+Math.sin(o.rotation.y)*.1,hy,o.position.z+Math.cos(o.rotation.y)*.1);cam.rotation.set(-.08,yaw+Math.PI,0,'YXZ');drive.cy*=Math.pow(.5,dt)}
- else{cam.position.lerp(tp,Math.min(1,dt*4));cam.lookAt(o.position.x,o.position.y+(o.userData.h||1)*o.scale.x*.6,o.position.z);drive.cy*=Math.pow(.4,dt)}}
+ const a=o.rotation.y+drive.cy,dist=4+Math.max((o.userData.rad||1)*2.2,(o.userData.h||1)*1.15)*o.scale.x,tp=new THREE.Vector3(o.position.x-Math.sin(a)*dist,o.position.y+2+(o.userData.h||1)*o.scale.x*.75,o.position.z-Math.cos(a)*dist);
+ const A=hero.userData.A,seat=drive.seat,fp1=mode==='prima';
+ // veicolo chiuso: si vede solo il veicolo; aperto: il personaggio seduto (o in piedi nella mongolfiera)
+ const hip=A&&A.legL?A.legL.position.y*hero.scale.y:.8;hero.visible=mode==='terza'&&drive.open;o.visible=!fp1;
+ hero.position.set(o.position.x,o.position.y+(drive.stand?seat:seat-hip+.12),o.position.z);hero.rotation.set(0,o.rotation.y,0);
+ if(A){A.legL.rotation.x=A.legR.rotation.x=drive.stand?0:-1.45;A.armL.rotation.x=A.armR.rotation.x=drive.stand?-.3:-1.1;A.head.rotation.y=0}
+ if(fp1){const yaw=o.rotation.y+drive.cy,eh=drive.open?seat+(drive.stand?1.65:.95):Math.max(1.15,drive.H*.62),fw=drive.open?.15:Math.min(drive.front*.45,drive.len*.3),hy=o.position.y+eh;
+  cam.position.set(o.position.x+Math.sin(o.rotation.y)*fw,hy,o.position.z+Math.cos(o.rotation.y)*fw);cam.rotation.set(-.08,yaw+Math.PI,0,'YXZ');drive.cy*=Math.pow(.5,dt)}
+ else{cam.position.lerp(tp,Math.min(1,dt*4));cam.lookAt(o.position.x,o.position.y+(o.userData.h||1)*o.scale.x*.42,o.position.z);drive.cy*=Math.pow(.4,dt)}}
 
 /* ---------- animali: camminano, volano, nuotano ---------- */
 const okCell=(mv,x,z,y)=>{const k=cellAt(x,z);return k>=0&&(mv==='swim'?H[k]===0:H[k]>0&&Math.abs(topY(H[k])-y)<.6)};
