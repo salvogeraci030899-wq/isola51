@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="4.3.1">
+<meta name="version" content="4.3.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1952,10 +1952,10 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
   for(let k=0;k<60;k++){const i=Math.floor(rnd()*N),sd=rnd()<.5?1:-1,off=(BO+3+rnd()*16)*sd,x=P[i].x+nx_[i]*off,z=P[i].z+nz_[i]*off;if(Math.hypot(x,z)>R-6)continue;const[ix,iz]=gIdx(x,z);if(DG[iz*GN+ix]<BO+2.5)continue;
    const o=libObj(th.deco[Math.floor(rnd()*th.deco.length)]);if(o){o.position.set(x,gH(x,z),z);o.rotation.y=rnd()*6.28;root.add(o)}}}
  // sfondo: montagne o mesa intorno all'isola
- {const mm=new THREE.MeshStandardMaterial({color:th.mount||'#6f8f7a',flatShading:true,roughness:1}),cap=new THREE.MeshStandardMaterial({color:'#f4f6f8',flatShading:true});
+ {const mm=new THREE.MeshStandardMaterial({color:th.mount||'#6f8f7a',flatShading:true,roughness:1}),cap=new THREE.MeshStandardMaterial({color:'#f4f6f8',flatShading:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   for(let k=0;k<14;k++){const a=k/14*6.283+rnd()*.3,r=R+90+rnd()*120,h=30+rnd()*55,w=40+rnd()*50;let m;
    if(th.mesa){m=new THREE.Mesh(new THREE.CylinderGeometry(w*.55,w*.7,h*.6,7),mm);m.position.set(Math.cos(a)*r,h*.3-2,Math.sin(a)*r)}
-   else{m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mm);m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);if(th.snowcap||h>60){const c=new THREE.Mesh(new THREE.ConeGeometry(w*.34,h*.34,7),cap);c.position.y=h*.33;m.add(c)}}
+   else{m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mm);m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);if(th.snowcap||h>60){const hc=h*.36,c=new THREE.Mesh(new THREE.ConeGeometry(w*.36*1.05,hc,7),cap);c.position.y=h*.5+h*.01-hc/2;m.add(c)}}
    m.rotation.y=rnd()*3;root.add(m)}}
  // avversari
  const sp0=(k)=>-(k+1)*7-((k%2)?3.5:0);
