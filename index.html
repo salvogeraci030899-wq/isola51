@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="4.2.1">
+<meta name="version" content="4.2.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1956,14 +1956,14 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
  const sp0=(k)=>-(k+1)*7-((k%2)?3.5:0);
  const bots=T.spd.map((v,k)=>{const id=T.bots[k%T.bots.length],cm={[mainColV(LIBMAP[id])]:BOTC[k%BOTC.length]},o=libObj(id,cm);o.rotation.order='YXZ';root.add(o);
   if(OPENV.test(id)){const A=buildAvatar(randAv(seeded(k*13.7,T.id.length))),sc=o.scale.x;A.g.scale.setScalar(1/sc);A.g.position.y=(.35*sc-.68)/sc;A.legL.rotation.x=A.legR.rotation.x=-1.45;A.armL.rotation.x=A.armR.rotation.x=-1.1;o.add(A.g)}
-  return{o,vmax:v*SM,v:0,s:sp0(k),lane:(k%2?3.4:-3.4),lt:(k%2?3.4:-3.4),fin:null,err:0}});
+  return{o,vmax:v*SM*1.6,hit:0,v:0,s:sp0(k),lane:(k%2?3.4:-3.4),lt:(k%2?3.4:-3.4),fin:null,err:0}});
  const at=(sv,lane)=>{const u=((sv%L)+L)%L/d,i=Math.floor(u)%N,f=u-Math.floor(u),j=(i+1)%N;return[P[i].x+(P[j].x-P[i].x)*f+nx_[i]*lane,P[i].z+(P[j].z-P[i].z)*f+nz_[i]*lane,Math.atan2(tx[i],tz[i]),i,Y[i]+(Y[j]-Y[i])*f]};
  const pitchAt=(x,z,yaw,hint)=>{const a=roadY(x+Math.sin(yaw)*1.6,z+Math.cos(yaw)*1.6,hint),b=roadY(x-Math.sin(yaw)*1.6,z-Math.cos(yaw)*1.6,hint);return-Math.atan2(a-b,3.2)};
  bots.forEach(b=>{const q=at(b.s,b.lane);b.o.position.set(q[0],q[4]+.06,q[1]);b.o.rotation.y=q[2]});
  // minimappa
  const mapC=$('#rmapC'),mx=mapC.getContext('2d'),mk=110/R;const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=240;{const x=mapBase.getContext('2d');x.translate(120,120);x.lineJoin='round';x.lineWidth=9;x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();P.forEach((p,i)=>i?x.lineTo(p.x*mk,p.z*mk):x.moveTo(p.x*mk,p.z*mk));x.closePath();x.stroke();x.lineWidth=4;x.strokeStyle='#3b3e48';x.stroke();x.fillStyle='#fff';x.fillRect(P[0].x*mk-4,P[0].z*mk-4,8,8)}
  const drawMap=()=>{mx.clearRect(0,0,240,240);mx.drawImage(mapBase,0,0);const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(120+x*mk,120+z*mk,r,0,6.283);mx.fill()};bots.forEach((b,k)=>dot(b.o.position.x,b.o.position.z,BOTC[k%BOTC.length],6));if(S.o){dot(S.o.position.x,S.o.position.z,'#111',10);dot(S.o.position.x,S.o.position.z,'#b8f35a',7.5)}};
- const S={t:0,cd:3.6,last:-1,lap:-1,idx:-1,done:false,o:null,hud:0,prog:-1e9,laps:[],lapT0:0,wrong:0,wall:0,map:0,boostT:0,lastProg:0};
+ const S={t:0,cd:3.6,last:-1,lap:-1,idx:-1,done:false,o:null,hud:0,prog:-1e9,lat:0,laps:[],lapT0:0,wrong:0,wall:0,map:0,boostT:0,lastProg:0};
  const sp=at(sp0(2),2.4);
  const msg=(t,c)=>{const m=$('#rmsg');m.textContent=t;m.style.background=c||'#d9373a';m.hidden=false;clearTimeout(msg.t);msg.t=setTimeout(()=>m.hidden=true,1400)};
  const resetCar=()=>{if(!S.o||!drive)return;const[i]=near(S.o.position.x,S.o.position.z,S.idx);S.o.position.set(P[i].x,Y[i]+.1,P[i].z);S.o.rotation.y=Math.atan2(tx[i],tz[i]);drive.v=0;drive.cy=0};
@@ -1977,10 +1977,10 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
    if(S.cd>0){S.cd-=dt;const n=Math.ceil(S.cd);if(n!==S.last){S.last=n;$('#gcd').textContent=n>0?n:'Via!';beep(n>0?520:880,n>0?.18:.5,'square');if(n<=0){S.lapT0=S.t;setTimeout(()=>{if(LV===L_)$('#gcd').hidden=true},700)}}if(drive)drive.v=0}else S.t+=dt;
    if(S.boostT>0){S.boostT-=dt;L_.boostT=S.boostT}
    for(const b of bots){if(b.fin==null&&S.cd<=0){for(const c of bots){if(c===b)continue;const ds=c.s-b.s;if(ds>0&&ds<10&&Math.abs(c.lane-b.lane)<2.3&&c.v<=b.v+.4)b.lt=c.lane>0?-3.2:3.2}
-     if(S.prog>-1e8){const gap=S.prog-b.s;if(gap>0&&gap<7&&Math.abs(b.lane)<1.6)b.lt=b.lane>0?3:-3}if(Math.abs(b.lt)<.1)b.lt=(rnd()<.5?-1:1)*1.5;b.lane+=(b.lt-b.lane)*Math.min(1,dt*1.6);
-     const band=S.prog>-1e8?Math.max(.88,Math.min(1.12,1+(S.prog-b.s)/500)):1,q0=at(b.s,b.lane),tgt=b.vmax*band*(1-.38*curv[q0[3]]);
+     if(S.prog>-1e8){const gap=S.prog-b.s;if(gap>0&&gap<14&&Math.abs(b.lane-S.lat)<2.6)b.lt=S.lat>0?-3.4:3.4}if(Math.abs(b.lt)<.1)b.lt=(rnd()<.5?-1:1)*1.5;b.lane+=(b.lt-b.lane)*Math.min(1,dt*1.6);
+     const band=S.prog>-1e8?Math.max(.84,Math.min(1.28,1+(S.prog-b.s)/280)):1,q0=at(b.s,b.lane),tgt=b.vmax*band*(1-.3*curv[q0[3]]);
      for(const p of pads)if(Math.abs(((b.s/d)%N+N)%N-p.i)<1.5&&Math.abs(b.lane-(p.x-P[p.i].x)*nx_[p.i]-(p.z-P[p.i].z)*nz_[p.i])<2)b.v=Math.max(b.v,b.vmax*1.25);
-     b.v+=(Math.sign(tgt-b.v)*Math.min(Math.abs(tgt-b.v),6*dt));b.s+=b.v*dt;if(b.s>=T.laps*L)b.fin=S.t}
+     b.v+=(Math.sign(tgt-b.v)*Math.min(Math.abs(tgt-b.v),(tgt>b.v?7:12)*dt));b.s+=b.v*dt;b.hit-=dt;if(b.s>=T.laps*L)b.fin=S.t}
     const q=at(b.s,b.lane);b.o.position.set(q[0],q[4]+.06,q[1]);let r=q[2]-b.o.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));b.o.rotation.y+=r*Math.min(1,dt*8);b.o.rotation.x=pitchAt(q[0],q[1],b.o.rotation.y,q[3]);
     if(b.o.userData.rig)for(const g of b.o.userData.rig)if(g.a==='wheel')g.n.rotation.x+=b.v*dt/.32}
    if(!drive||!S.o)return;const ox=S.o.position.x,oz=S.o.position.z,[ni,dist]=near(ox,oz,S.idx);
@@ -1988,11 +1988,12 @@ function raceLevel(T){const root=new THREE.Group(),W=12,N=800,HA=T.hills??3,SM=1
    else if(ni>N*.8&&S.idx<N*.2)S.lap--;S.idx=ni;
    S.o.rotation.x=pitchAt(ox,oz,S.o.rotation.y,ni);
    if(dist>W/2+1.5)drive.v*=Math.pow(.6,dt);
-   if(dist>BO-1.2){const k=(BO-1.2)/dist;S.o.position.x=P[ni].x+(ox-P[ni].x)*k;S.o.position.z=P[ni].z+(oz-P[ni].z)*k;if(S.wall<=0){drive.v*=.55;S.wall=.4;beep(110,.12,'sawtooth')}}S.wall-=dt;
+   if(dist>BO-1.2){const k=(BO-1.2)/dist;S.o.position.x=P[ni].x+(ox-P[ni].x)*k;S.o.position.z=P[ni].z+(oz-P[ni].z)*k;if(S.wall<=0){drive.v*=.78;S.wall=.6;beep(110,.12,'sawtooth')}}S.wall-=dt;
    for(const p of pads)if(Math.hypot(p.x-ox,p.z-oz)<2.6&&S.boostT<.6){S.boostT=1.5;L_.boostT=1.5;drive.v=Math.max(drive.v,10*SM*1.5);beep(990,.25,'sawtooth');msg('Turbo!','#e0762c')}
-   for(const b of bots){const dx=ox-b.o.position.x,dz=oz-b.o.position.z,dd=Math.hypot(dx,dz);if(dd<2.5&&dd>.01){const pu=2.5-dd;S.o.position.x+=dx/dd*pu*.65;S.o.position.z+=dz/dd*pu*.65;
-     const yaw=b.o.rotation.y,sd=Math.sign(Math.sin(yaw)*dz-Math.cos(yaw)*dx)||1;b.lt=Math.max(-3.6,Math.min(3.6,b.lane-sd*1.6));drive.v*=.84;b.v*=.86;if(S.wall<=0){beep(140,.1,'square');S.wall=.25}}}
-   const prog=S.lap*L+ni*d;if(S.cd<=0&&Math.abs(drive.v)>3&&prog<S.lastProg-.5){S.wrong+=dt;if(S.wrong>1.2){msg('Contromano!');S.wrong=-1}}else if(S.wrong>0)S.wrong=Math.max(0,S.wrong-dt);S.lastProg=prog;S.prog=prog;
+   for(const b of bots){const dx=ox-b.o.position.x,dz=oz-b.o.position.z,dd=Math.hypot(dx,dz);if(dd<2.4&&dd>.01){const pu=2.4-dd,yaw=b.o.rotation.y,fx=Math.sin(yaw),fz=Math.cos(yaw),along=dx*fx+dz*fz,sx=dx-along*fx,sz=dz-along*fz,sl=Math.hypot(sx,sz)||1;
+     S.o.position.x+=sx/sl*pu*.7;S.o.position.z+=sz/sl*pu*.7;const sd=Math.sign(fz*dx-fx*dz)||1;b.lt=Math.max(-3.6,Math.min(3.6,b.lane-sd*1.8));
+     if(b.hit<=0){b.hit=.7;if(along<0)drive.v=Math.max(Math.min(drive.v,b.v),drive.v*.9);else b.v=Math.max(Math.min(b.v,drive.v),b.v*.9);beep(140,.1,'square')}}}
+   S.lat=(ox-P[ni].x)*nx_[ni]+(oz-P[ni].z)*nz_[ni];const prog=S.lap*L+ni*d;if(S.cd<=0&&Math.abs(drive.v)>3&&prog<S.lastProg-.5){S.wrong+=dt;if(S.wrong>1.2){msg('Contromano!');S.wrong=-1}}else if(S.wrong>0)S.wrong=Math.max(0,S.wrong-dt);S.lastProg=prog;S.prog=prog;
    let pos=1;for(const b of bots)if(b.s>prog)pos++;engineSet(drive.v,S.boostT>0);
    S.hud-=dt;if(S.hud<=0){S.hud=.1;$('#ghTxt').textContent='Giro '+Math.min(T.laps,Math.max(1,S.lap+1))+'/'+T.laps+'  ·  '+pos+'°/'+(bots.length+1)+'  ·  '+fmtT(S.t);$('#rspdN').textContent=Math.round(Math.abs(drive.v)*3.6)}
    S.map-=dt;if(S.map<=0){S.map=.08;drawMap()}
