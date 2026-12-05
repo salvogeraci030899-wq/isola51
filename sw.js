@@ -1,5 +1,5 @@
 // Isola 51: tiene in cache il gioco e la libreria 3D, così si apre anche offline
-const CACHE = 'isola51-v14';
+const CACHE = 'isola51-v15';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'];
 
@@ -13,7 +13,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || req.url.includes('api.anthropic.com')) return;
+  // il modello di Zeta (circa 1 GB) lo tiene già WebLLM nella sua cache: qui non passa
+  if (req.method !== 'GET' || /api\.anthropic\.com|huggingface\.co|hf\.co|githubusercontent\.com/.test(req.url)) return;
   // pagina: prima la rete (per avere gli aggiornamenti), poi la cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
