@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.9.0">
+<meta name="version" content="2.9.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1242,10 +1242,12 @@ function openSheet(id){if(id==='fp'){setMode(mode==='isola'?'terza':mode==='terz
 function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));document.querySelectorAll('#nav button').forEach(b=>{if(!(b.dataset.s==='ter'&&terMode)&&!(b.dataset.s==='fp'&&fp))b.classList.remove('on')})}
 /* dock: si abbassa da sola lasciando metà del tasto con l'occhio; toccandolo si rialza */
 let navT=0;const navBusy=()=>!!document.querySelector('.sheet.open')||terMode;
-function navAuto(){clearTimeout(navT);if(navBusy()){navT=setTimeout(navAuto,9000);return}document.body.classList.add('navDown')}
-function navUp(){document.body.classList.remove('navDown');clearTimeout(navT);navT=setTimeout(navAuto,9000)}
+let navLast=performance.now();
+function navUp(){document.body.classList.remove('navDown');navLast=performance.now()}
+/* controllo continuo: la Dock scende dopo 9 s senza usarla, qualunque cosa l'abbia fatta salire */
+setInterval(()=>{const B=document.body.classList;if(B.contains('navDown')||(typeof fd!=='undefined'&&fd))return;if(navBusy()||document.activeElement&&document.activeElement.tagName==='INPUT'){navLast=performance.now();return}if(performance.now()-navLast>9000)B.add('navDown')},400);
+$('#nav').addEventListener('touchstart',()=>{navLast=performance.now()},{passive:true});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(document.body.classList.contains('navDown')){navUp();return}navUp();openSheet(b.dataset.s)});
-navT=setTimeout(navAuto,9000);
 /* occhio flottante: si trascina su qualsiasi bordo; toccandolo torna al suo posto e riapre la Dock */
 const fab=document.createElement('button');fab.id='fab';fab.type='button';fab.setAttribute('aria-label','Mostra la barra');
 fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';$('#nav').parentNode.append(fab);
@@ -1259,7 +1261,7 @@ function fabSet(x,y,ms){fx=x;fy=y;fab.style.transition=ms?'transform '+ms+'ms cu
 function fabPlace(ms){const[x,y]=fabSpot();fabSet(x,y,ms)}
 new MutationObserver(()=>{if(document.body.classList.contains('navDown')&&!fd)fabPlace(0)}).observe(document.body,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{if(!fd)fabPlace(0)});
-function fabStart(x,y){fd={sx:x,sy:y,ox:fx,oy:fy,moved:false};clearTimeout(navT)}
+function fabStart(x,y){fd={sx:x,sy:y,ox:fx,oy:fy,moved:false}}
 function fabMove(x,y){if(!fd)return;const dx=x-fd.sx,dy=y-fd.sy;if(!fd.moved&&Math.hypot(dx,dy)>8){fd.moved=true;fab.classList.add('drag')}
  if(fd.moved){const S=fabS();fabSet(Math.min(innerWidth-S,Math.max(0,fd.ox+dx)),Math.min(innerHeight-S,Math.max(0,fd.oy+dy)),0)}}
 function fabEnd(){if(!fd)return;const moved=fd.moved;fd=null;fab.classList.remove('drag');
