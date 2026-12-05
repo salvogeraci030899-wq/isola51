@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.8.0">
+<meta name="version" content="2.8.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -190,6 +190,8 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
 #nav button.mid{color:var(--ink);font-weight:700}
 #nav .orb{display:grid;place-items:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--acc);color:#16210a;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 4px rgba(14,15,30,.95);transition:transform .15s}
 #nav button.mid:active .orb{transform:scale(.94)}
+#nav{transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s}#nav button{transition:opacity .25s}body.navDown{--navb:38px}body.navDown #nav{transform:translateY(calc(100% - 13px));background:transparent;border-top-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}body.navDown #nav button:not(.mid),body.navDown #fpTxt{opacity:0}body.navDown #nav button:not(.mid){pointer-events:none}.sheet:not(.open){transform:translateY(calc(100% + var(--navb) + 30px))!important}
+.sheet,.dock,#jump,#ride,#joy{transition-property:transform,bottom;transition-duration:.32s}
 #nav button.mid .orb svg{width:30px;height:30px;stroke-width:2}
 #nav button.mid.on{color:var(--acc)}#nav button.mid.on .orb{background:#f4f1ea}
 body.fp #nav button:not(.mid){opacity:.3;pointer-events:none}
@@ -1227,9 +1229,17 @@ function arm(k){armed=null;if(terMode)setTerMode(false);closeSheets();
  const rec={k,p:[+x.toFixed(2),0,+z.toFixed(2)],r:0,s:1};st.placed.push(rec);save();const o=spawn(rec);syncCount();select({kind:'obj',o});toast(defOf(k).name+' sull\'isola')}
 function disarm(){armed=null;hintDefault()}$('#hintX').onclick=disarm;
 function openSheet(id){if(id==='fp'){setMode(mode==='isola'?'terza':mode==='terza'?'prima':'isola');return}if(fp)return;if(id==='ter'){setTerMode(!terMode);return}const el=$('#'+id),was=el.classList.contains('open');closeSheets();if(was)return;if(terMode)setTerMode(false);select(null);
- el.classList.add('open');const nb=$('#nav [data-s="'+id+'"]');if(nb)nb.classList.add('on');if(id==='inv')renderInv();if(id==='avatar')renderAvatar();if(id==='chat'){renderLog();locWarm();setTimeout(()=>$('#log').scrollTop=1e6,50)}}
+ el.classList.add('open');document.body.classList.remove('navDown');const nb=$('#nav [data-s="'+id+'"]');if(nb)nb.classList.add('on');if(id==='inv')renderInv();if(id==='avatar')renderAvatar();if(id==='chat'){renderLog();locWarm();setTimeout(()=>$('#log').scrollTop=1e6,50)}}
 function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));document.querySelectorAll('#nav button').forEach(b=>{if(!(b.dataset.s==='ter'&&terMode)&&!(b.dataset.s==='fp'&&fp))b.classList.remove('on')})}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openSheet(b.dataset.s)});
+/* dock: si abbassa da sola lasciando metà del tasto con l'occhio; toccandolo si rialza */
+let navT=0;const navBusy=()=>!!document.querySelector('.sheet.open')||terMode;
+function navAuto(){clearTimeout(navT);if(navBusy()){navT=setTimeout(navAuto,3500);return}document.body.classList.add('navDown')}
+function navUp(){document.body.classList.remove('navDown');clearTimeout(navT);navT=setTimeout(navAuto,3500)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(document.body.classList.contains('navDown')){navUp();return}navUp();openSheet(b.dataset.s)});
+canvas.addEventListener('touchstart',()=>{if(!navBusy()){clearTimeout(navT);document.body.classList.add('navDown')}},{passive:true});
+$('#joy').addEventListener('touchstart',()=>{if(!navBusy()){clearTimeout(navT);document.body.classList.add('navDown')}},{passive:true});
+canvas.addEventListener('mousedown',()=>{if(!navBusy()){clearTimeout(navT);document.body.classList.add('navDown')}});
+navT=setTimeout(navAuto,3500);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 let tab='mine';
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderInv()});
