@@ -1,4 +1,4 @@
-# Isola 51
+# Sayland
 
 Un mondo infinito a blocchi low poly, pensato per iPhone. Scolpisci il terreno, chiedi gli oggetti a **Zeta** (l'AI della chat), che li cerca nella libreria o li costruisce al volo, e poi esplori con il tuo personaggio in terza o prima persona.
 
@@ -7,7 +7,7 @@ Un mondo infinito a blocchi low poly, pensato per iPhone. Scolpisci il terreno, 
 ## Installare su iPhone
 1. Apri il link in Safari.
 2. Tocca Condividi → **Aggiungi alla schermata Home**.
-3. Avvia Isola 51 dall'icona: si apre a schermo intero e funziona anche offline (tranne l'AI).
+3. Avvia Sayland dall'icona: si apre a schermo intero e funziona anche offline (tranne l'AI).
 
 ## Cosa si può fare
 - **Mondo infinito**: terreno generato a pezzi intorno a te, con mari, spiagge, colline, montagne innevate e boschi. Alza, scava, livella e dipingi i blocchi; ogni modifica resta salvata.

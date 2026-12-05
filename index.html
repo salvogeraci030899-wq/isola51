@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Isola 51</title>
+<title>Sayland</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Isola 51">
+<meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.6.1">
+<meta name="version" content="2.7.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ html.full #app{position:absolute;top:0;left:0;right:0;bottom:auto;height:100lvh}
 #load h1{font-size:44px;line-height:1.05;margin:0 0 8px}
 #load p{margin:0;color:#fff;opacity:.85}
 </style>
-<div id="load"><div><h1 class="h">Isola 51</h1><p id="loadTxt">Preparo l'isola…</p></div></div>
+<div id="load"><div><h1 class="h">Sayland</h1><p id="loadTxt">Preparo l'isola…</p></div></div>
 
 <canvas id="c" style="position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--gap));display:block;touch-action:none"></canvas>
 <style>.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #b8f35a;pointer-events:none;z-index:4;animation:rip .45s ease-out forwards}@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}</style>
@@ -1211,7 +1211,7 @@ $('#terDone').onclick=()=>setTerMode(false);
 
 /* ---------- UI generale ---------- */
 function hint(h,cancel){$('#hintTxt').innerHTML=h;$('#hintX').hidden=!cancel}
-function hintDefault(){hint('<b>Isola 51</b> · tocca qualsiasi cosa per modificarla')}hintDefault();
+function hintDefault(){hint('<b>Sayland</b> · tocca qualsiasi cosa per modificarla')}hintDefault();
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1600)}
 function arm(k){armed=null;if(terMode)setTerMode(false);closeSheets();
  let x=fp?pl.x-Math.sin(pl.yaw)*2.5:orb.target.x,z=fp?pl.z-Math.cos(pl.yaw)*2.5:orb.target.z;for(let i=0;i<12&&placed.some(o=>Math.hypot(o.position.x-x,o.position.z-z)<1.2);i++){x+=Math.cos(i*2.4)*1.6;z+=Math.sin(i*2.4)*1.6}
