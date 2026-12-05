@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.9.2">
+<meta name="version" content="2.9.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -992,7 +992,7 @@ function buildAvatar(av){const g=new THREE.Group();
  if(av.bot==='gonna')B(g,[0,.68,0],[.62,.36,.4],av.botC);
  B(g,[0,1.1,0],[.54,.6,.3],av.topC);
  if(av.top==='giacca')B(g,[0,1.1,.155],[.14,.58,.02],'#f4f1ea');
- if(av.top==='felpa')B(g,[0,1.36,-.19],[.38,.2,.1],av.topC);
+ if(av.top==='felpa'){B(g,[0,.96,.155],[.36,.16,.03],dk(av.topC,.82));for(const sx of[-1,1])B(g,[sx*.06,1.3,.152],[.015,.14,.015],'#f4f1ea')}
  if(av.top==='canotta')B(g,[0,1.36,0],[.3,.06,.31],av.skin);
  const armL=limb(-.38,1.38),armR=limb(.38,1.38);
  for(const A of[armL,armR]){const sl=av.top==='canotta'?0:av.top==='maglietta'?.24:.5;if(sl)B(A,[0,-sl/2,0],[.21,sl,.25],av.topC);B(A,[0,-(sl+(.6-sl)/2),0],[.19,.6-sl,.23],av.skin)}
