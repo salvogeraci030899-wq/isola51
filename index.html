@@ -1505,7 +1505,8 @@ function landSpot(){if(H[cellAt(pl.x,pl.z)]>0)return;for(let r=1;r<90;r++)for(le
 function savePlayer(){st.player.p=[+pl.x.toFixed(2),+pl.z.toFixed(2)];st.player.yaw=+pl.yaw.toFixed(3);save()}
 /* salvataggio su file: esporta e importa tutto il mondo */
 async function exportWorld(){savePlayer();const d=new Date(),p2=n=>String(n).padStart(2,'0'),name='Sayland '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())+'.json';
- const file=new File([JSON.stringify({app:'Sayland',v:1,date:d.toISOString(),st})],name,{type:'application/json'});
+ const txt=JSON.stringify({app:'Sayland',v:1,date:d.toISOString(),st}),file=new File([txt],name,{type:'application/json'});
+ if(window.top!==window){const dl=await cap('downloads');if(dl){try{await dl.save({filename:name,data:txt});toast('Mondo salvato')}catch(e){toast('Salvataggio annullato')}return}}
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mondo Sayland'});toast('Mondo salvato');return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('Mondo salvato')}
 $('#wExport').onclick=exportWorld;
