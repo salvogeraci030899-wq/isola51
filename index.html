@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="2.7.0">
+<meta name="version" content="2.7.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -728,8 +728,8 @@ function hh(i,j,s){let q=Math.imul(i|0,374761393)^Math.imul(j|0,668265263)^Math.
 function vn(x,y,s){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hh(i,j,s),b=hh(i+1,j,s),c=hh(i,j+1,s),d=hh(i+1,j+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fbm(x,y,s){let t=0,a=.5,f=1,n=0;for(let o=0;o<4;o++){t+=a*vn(x*f,y*f,s+o*17);n+=a;a*=.5;f*=2}return t/n}
 function genCell(i,j){const d=Math.hypot(i,j),cont=fbm(i*.008,j*.008,1)+.2*Math.max(0,1-d/55),det=fbm(i*.04,j*.04,2),mnt=fbm(i*.012,j*.012,3),dry=fbm(i*.006,j*.006,4);
- const e=cont+(det-.5)*.12;if(e<.47)return[0,1];
- const hgt=Math.min(MAXH,1+Math.floor((e-.47)*26+Math.max(0,mnt-.56)*70*Math.min(1,(e-.47)*10)));
+ const e=cont+(det-.5)*.12;if(e<.47)return[0,1];const eh=Math.max(.47,cont+(det-.5)*.012);
+ const hgt=Math.min(MAXH,1+Math.floor((eh-.47)*(eh-.47)*90+(eh-.47)*6+Math.max(0,mnt-.56)*70*Math.min(1,(e-.47)*10)));
  let t=hgt<=1?1:dry>.62?(hgt<=3?1:8):0;if(hgt>10)t=3;if(hgt>15)t=4;return[hgt,t]}
 const treeCells=new Map(),chunks=new Map(),edBy=new Map(),ckey=(ci,cj)=>ci+','+cj;
 function genChunk(ci,cj){const c={ci,cj,h:new Uint8Array(CH*CH),t:new Uint8Array(CH*CH),ed:new Set(),mesh:null,deco:null,dirty:true};
@@ -787,8 +787,13 @@ const canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();
-const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const sky=new THREE.CanvasTexture(skyC);sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;
-scene.fog=new THREE.Fog('#e9a79e',58,330);
+const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const sky={needsUpdate:false};
+const skyU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},low:{value:new THREE.Color()},hor:{value:new THREE.Color()}};
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(600,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false,
+ vertexShader:'varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,mid,low,hor;varying vec3 vd;void main(){float h=normalize(vd).y;vec3 c=h<.0?hor:h<.09?mix(hor,low,smoothstep(0.,.09,h)):h<.3?mix(low,mid,(h-.09)/.21):mix(mid,top,min(1.,(h-.3)/.5));gl_FragColor=vec4(c,1.);}'}));
+skyDome.renderOrder=-10;skyDome.frustumCulled=false;scene.add(skyDome);
+scene.fog=new THREE.Fog('#e9a79e',58,300);
 const cam=new THREE.PerspectiveCamera(50,1,.1,800);cam.position.set(15,12,17);
 const hemi=new THREE.HemisphereLight('#ffd9c2','#2a4a5a',1.15);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#ffe0c0',2.4);sun.position.set(18,26,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -844,9 +849,9 @@ function updateSky(dt,t){
  const tg=WX[wxNow],k=Math.min(1,dt*.25);for(const key of['dark','cl','rain','snow'])wx[key]+=(tg[key]-wx[key])*k;
  // colori del cielo
  let i=0;while(i<KF.length-2&&st.time>KF[i+1][0])i++;const A=TOD[KF[i][1]],B=TOD[KF[i+1][1]],f=(st.time-KF[i][0])/(KF[i+1][0]-KF[i][0]||1),w=wx.dark*.6;
- skyT-=dt;if(skyT<=0){skyT=.25;const x=skyC.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);for(let j=0;j<4;j++)gr.addColorStop([0,.45,.8,1][j],'#'+mixC(A.sky[j],B.sky[j],f,w).getHexString());x.fillStyle=gr;x.fillRect(0,0,4,256);sky.needsUpdate=true}
+ skyU.top.value.copy(mixC(A.sky[0],B.sky[0],f,w)).convertLinearToSRGB();skyU.mid.value.copy(mixC(A.sky[1],B.sky[1],f,w)).convertLinearToSRGB();skyU.low.value.copy(mixC(A.sky[2],B.sky[2],f,w)).convertLinearToSRGB();
  if(flash>0)flash-=dt;
- scene.fog.color.copy(mixC(A.fog,B.fog,f,w));scene.fog.near=58-34*wx.dark;scene.fog.far=330-210*wx.dark;
+ scene.fog.color.copy(mixC(A.fog,B.fog,f,w));skyU.hor.value.copy(scene.fog.color);skyDome.position.copy(cam.position);scene.fog.near=58-34*wx.dark;scene.fog.far=300-190*wx.dark;
  hemi.color.copy(mixC(A.hemi[0],B.hemi[0],f));hemi.groundColor.copy(mixC(A.hemi[1],B.hemi[1],f));hemi.intensity=(A.hemi[2]+(B.hemi[2]-A.hemi[2])*f)*(1-.35*wx.dark)+(flash>0?2.5:0);
  sun.color.copy(mixC(A.sun[0],B.sun[0],f));sun.intensity=(A.sun[1]+(B.sun[1]-A.sun[1])*f)*(1-.65*wx.dark);R.toneMappingExposure=A.exp+(B.exp-A.exp)*f;
  const ang=(st.time-.25)*Math.PI*2,el=Math.sin(ang),night=Math.min(1,Math.max(0,-el*3));
