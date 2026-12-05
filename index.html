@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Sayland">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2e2c66">
-<meta name="version" content="3.1.0">
+<meta name="version" content="3.1.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1550,7 +1550,7 @@ function endDrive(){const o=drive.o,rc=o.userData.rec;if(drive.type==='fly'){o.p
 $('#ride').addEventListener('click',()=>{if(drive){endDrive();$('#ride').textContent='Sali'}else{const o=nearVehicle();if(o)startDrive(o)}});
 function updateDrive(dt,t){const o=drive.o,ty=drive.type;let thr=joy.y,str=joy.x;
  if(keys.KeyW||keys.ArrowUp)thr+=1;if(keys.KeyS||keys.ArrowDown)thr-=1;if(keys.KeyA||keys.ArrowLeft)str-=1;if(keys.KeyD||keys.ArrowRight)str+=1;thr=Math.max(-1,Math.min(1,thr));str=Math.max(-1,Math.min(1,str));
- const max=ty==='car'?10:ty==='boat'?6:11;drive.v+=thr*(ty==='car'?8:5)*dt;drive.v*=Math.pow(thr?.75:.35,dt);drive.v=Math.max(-max*.4,Math.min(max,drive.v));
+ const boost=(sprint||padSprint||keys.ShiftLeft||keys.ShiftRight)&&thr>0?1.9:1,max=(ty==='car'?10:ty==='boat'?6:11)*boost;drive.v+=thr*(ty==='car'?8:5)*boost*dt;{const tf=boost>1&&drive.v>max*.55?72:60;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}}drive.v*=Math.pow(thr?.75:.35,dt);drive.v=Math.max(-max*.4,Math.min(max,drive.v));
  const turn=ty==='fly'?1.6:1.9*Math.min(1,Math.abs(drive.v)/3);o.rotation.y-=str*turn*dt*(drive.v<0?-1:1);
  const fx=Math.sin(o.rotation.y),fz=Math.cos(o.rotation.y),nx=o.position.x+fx*drive.v*dt,nz=o.position.z+fz*drive.v*dt,k=cellAt(nx,nz);
  let ok=k>=0;if(ty==='car')ok=ok&&H[k]>0&&topY(H[k])<=o.position.y+.55;if(ty==='boat')ok=ok&&H[k]===0;
